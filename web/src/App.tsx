@@ -1,0 +1,62 @@
+import { useEffect, useRef } from "react";
+import { Wordmark } from "./components/bits";
+import { useRoute } from "./router";
+import { Benchmarks } from "./pages/Benchmarks";
+import { Challenge } from "./pages/Challenge";
+import { ImportPage } from "./pages/ImportPage";
+import { Library } from "./pages/Library";
+import { Sources } from "./pages/Sources";
+import { Workspace } from "./pages/Workspace";
+
+const NAV = [
+  { to: "/", label: "Challenge", match: "" },
+  { to: "/cases", label: "Cases", match: "cases" },
+  { to: "/import", label: "Import", match: "import" },
+  { to: "/benchmarks", label: "Benchmarks", match: "benchmarks" },
+  { to: "/sources", label: "Sources", match: "sources" },
+];
+
+export function App() {
+  const route = useRoute();
+  const head = route.path[0] || "";
+  const main = useRef<HTMLElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    // Move focus to the new page on navigation so keyboard and screen-reader users land in context.
+    if (first.current) { first.current = false; return; }
+    main.current?.focus();
+    window.scrollTo(0, 0);
+  }, [route.path.join("/")]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  let page;
+  if (head === "") page = <Challenge route={route} />;
+  else if (head === "cases") page = <Library />;
+  else if (head === "case" && route.path[1]) page = <Workspace key={route.path[1]} caseId={route.path[1]} route={route} />;
+  else if (head === "import") page = <ImportPage />;
+  else if (head === "benchmarks") page = <Benchmarks />;
+  else if (head === "sources") page = <Sources />;
+  else page = <div className="page"><h1>Page not found</h1><p><a href="#/">Back to the challenge</a></p></div>;
+
+  return (
+    <>
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to content</a>
+      <header className="topbar">
+        <a href="#/" className="brand" aria-label="Tallytale home"><Wordmark size={22} /></a>
+        <nav aria-label="Main">
+          <ul>
+            {NAV.map((n) => {
+              const on = head === n.match || (n.match === "cases" && head === "case");
+              return <li key={n.to}><a href={`#${n.to}`} aria-current={on ? "page" : undefined} className={on ? "on" : ""}>{n.label}</a></li>;
+            })}
+          </ul>
+        </nav>
+        <span className="topbar-note">Local only · Relate embedded</span>
+      </header>
+      <main id="main" ref={main} tabIndex={-1}>{page}</main>
+      <footer className="foot">
+        <span>Tallytale is a review aid. "Eligible" means eligible under this demo rule, not a guarantee.</span>
+        <span>Data: U.S. Census Bureau 2020 Table 2; Eclipse Predictions by Fred Espenak (NASA's GSFC). No endorsement implied.</span>
+      </footer>
+    </>
+  );
+}
