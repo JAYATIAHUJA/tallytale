@@ -6,16 +6,17 @@ Tallytale is a local review tool for anyone who publishes aggregate tables. Befo
 
 Built for the Relate by Neo4j Hackathon. Everything runs on your machine. Nothing is uploaded.
 
-![Scene 1: two official totals reveal Puerto Rico's held-out row](docs/screenshots/scene1-challenge.png)
+![Scene 1: two official totals give Puerto Rico's row, which the solver is not given](docs/screenshots/scene1-challenge.png)
 
 ## What it shows in two minutes
 
-1. **Two official totals, one held-out row.** The U.S. Census Bureau's 2020 Table 2 prints a total for the 50 states and DC (331,449,281) and a total that also includes Puerto Rico (334,735,155). Tallytale never sees Puerto Rico's own row (cell B57). From the two totals it derives **3,285,874**, then a separate checker opens B57: equal. Ticking "include the original row" shows `ALREADY_EXPOSED`: the source document itself already publishes it.
+1. **Two official totals, a known answer.** The U.S. Census Bureau's 2020 Table 2 prints a total for the 50 states and DC (331,449,281) and a total that also includes Puerto Rico (334,735,155). The solver is given only those two cells, not Puerto Rico's own row (cell B57). From the two totals it derives **3,285,874**, then a separate checker opens B57: equal. B57 is in the same public spreadsheet (and in `data/official/`), so this is a drill with a known answer, not a discovery. Ticking "include the original row" shows `ALREADY_EXPOSED`: the source document itself already publishes it.
+   **Try numbers nobody prepared:** the Challenge page has a "Check my numbers" box. Type any published total and a first part; Tallytale builds a fresh case in its own Relate file and shows the forced second part with its proof.
 2. **Two reviewers, one ledger.** Two browser tabs work on the Pacific states. Tab 1's draft C (California + Oregon) is eligible on its own. Tab 2 records B (Oregon + Washington). Tab 1's preview immediately shows as expired; rechecking gives `B − A + C`, which pins Oregon at exactly **4,237,256**. The sandbox removes B temporarily to show the dependency, inside a transaction that is rolled back.
 3. **Same printed answer, different information.** Publishing C to the nearest 5 or the nearest 10 both print **43,775,480**. With B on record, nearest 5 leaves Oregon at 4,237,255–4,237,259 (5 values, under the floor of 6, held). Nearest 10 leaves 4,237,252–4,237,261 (10 values, eligible under this demo rule). Type any value in that range and the server rebuilds and rechecks a full population.
 4. **Another domain.** The same solver on NASA eclipse counts per century (228, 248, 251, 242, 228). Drafts B and C force the 1701–1800 count (251) through a five-step signed path 2→5→0→4→1→3. Protecting 1601–1700 as well shows that B alone forces it to 248. Eclipse Predictions by Fred Espenak (NASA's GSFC).
 
-A **48-window regression check** derives the middle state of every run of three alphabetical states from three totals and compares it with the official row (48/48, with per-window timings and drill-down).
+A **48-window regression check** derives the middle state of every run of three alphabetical states from three totals and compares it with the official row (48/48, with per-window timings and drill-down). The arithmetic (middle = B + C − A, where A covers all three states, B the last two and C the first two) is an identity, so 48/48 is expected by construction: it tests the whole pipeline (source parsing, graph writes and reads, solver, independent verifier) on real numbers, not the accuracy of a statistical method.
 
 ## Quick start
 
@@ -53,7 +54,7 @@ What the graph models (full schema in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.m
 
 - `(:Boundary {i})` nodes sit between bins. A published total over bins `[left, right)` becomes a `(:Row)` with `FROM` and `TO` relationships to its two boundaries and `RECORDED_IN` its `(:Release)`.
 - Each row also compiles into two signed `[:LIMIT {w}]` relationships between its boundaries (upper limit forward, minus lower limit backward). Nonnegativity adds a zero-weight `LIMIT` back across every bin.
-- What a reader can infer about a protected cell is a **shortest signed path** over `LIMIT` relationships. Every decision starts with a live Cypher read of those relationships (`MATCH (u:Boundary)-[r:LIMIT]->(v:Boundary) ...`), and the proof the UI animates is that path, edge by edge, with each edge linked back to its source row.
+- What a reader can infer about a protected cell is a **shortest signed path** over `LIMIT` relationships. Every decision starts with a live Cypher read of those relationships (`MATCH (u:Boundary)-[r:LIMIT]->(v:Boundary) ...`); the shortest path itself is then computed in Python (Bellman–Ford, because weights can be negative) over exactly the edges read. The proof the UI animates is that path, edge by edge, with each edge linked back to its source row. Relate is the constraint store and history, not the path algorithm; `tests/test_persistence.py` shows that changing a stored `LIMIT` weight changes the answer.
 - `(:Release)-[:FOLLOWS]->(:Release)` orders history; `(:Decision)-[:DECIDED]->(:Release)` records each approval with its request ID (a uniqueness constraint makes retries idempotent).
 
 Query examples: [docs/QUERIES.md](docs/QUERIES.md).
