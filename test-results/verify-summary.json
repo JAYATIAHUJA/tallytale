@@ -1,10 +1,10 @@
 {
-  "run_at": "2026-12-09T08:18:24Z",
+  "run_at": "2026-12-09T18:46:20Z",
   "results": [
     {
       "step": "python tests (unit, oracle, Relate persistence, API)",
       "exit_code": 0,
-      "seconds": 12.1
+      "seconds": 14.4
     },
     {
       "step": "pinned source hashes and supplied-extract cross-check",
@@ -19,17 +19,17 @@
     {
       "step": "UI typecheck and production build",
       "exit_code": 0,
-      "seconds": 5.7
+      "seconds": 6.6
     },
     {
       "step": "browser acceptance suite (Playwright, offline)",
       "exit_code": 0,
-      "seconds": 70.9
+      "seconds": 64.1
     },
     {
       "step": "performance: 100 previews, 64 bins, 256 rows, 16 targets",
       "exit_code": 0,
-      "seconds": 13.5
+      "seconds": 12.7
     }
   ]
 }

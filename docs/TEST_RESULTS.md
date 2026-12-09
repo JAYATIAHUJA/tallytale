@@ -1,17 +1,19 @@
 # Test results
 
-All numbers below come from runs on 2026-12-09 on the machine described at the end. Nothing here is estimated. Raw logs: `test-results/verify.log`, `test-results/cleanroom-verify.log`, `test-results/cleanroom-bootstrap.log`, `test-results/e2e.json`, `docs/perf-results.json`.
+All numbers below come from runs on the machine described at the end. Nothing here is estimated. Raw logs: `test-results/verify.log`, `test-results/cleanroom-verify.log`, `test-results/cleanroom-bootstrap.log`, `test-results/e2e.json`, `docs/perf-results.json`. Local user paths in the committed logs are replaced with `<repo>` and `<cleanroom>`; nothing else is edited.
 
-## `python tasks.py verify` (project folder)
+## `python tasks.py verify` (project folder, rerun 2026-12-10 after the "Check my numbers" box and copy changes)
 
 | Step | Result | Time |
 |---|---|---|
-| pytest: unit, 600-case brute-force oracle, 150 contradiction cases, Relate persistence, API, schema | **919 passed** | 12.1 s |
+| pytest: unit, 600-case brute-force oracle, 150 contradiction cases, Relate persistence, API, schema | **919 passed** | 14.4 s |
 | Pinned source hashes and cross-check against the supplied extract | all true | 0.4 s |
-| Public-data benchmarks | Census PR match, Pacific match, NASA match (both targets), **48/48 windows in 261.9 ms** | 0.8 s |
-| UI typecheck (`tsc --noEmit`) and Vite production build | pass | 5.7 s |
-| Playwright browser acceptance suite (Chromium, internet blocked) | **15 passed** (1 skipped: the optional demo recorder) | 70.9 s |
-| Performance: 100 previews on the 64-bin / 256-row / 16-target fixture | median 97.2 ms, p95 118.9 ms | 13.5 s |
+| Public-data benchmarks | Census PR match, Pacific match, NASA match (both targets), **48/48 windows in 294.7 ms** (an arithmetic identity, so this is a pipeline regression check) | 0.8 s |
+| UI typecheck (`tsc --noEmit`) and Vite production build | pass | 6.6 s |
+| Playwright browser acceptance suite (Chromium, internet blocked) | **15 passed** (1 skipped: the optional demo recorder) | 64.1 s |
+| Performance: 100 previews on the 64-bin / 256-row / 16-target fixture | median 94.3 ms, p95 117.2 ms, max 142.0 ms, cold first call 68.7 ms | 12.7 s |
+
+The first run on 2026-12-09 (before these changes) gave the same pass counts with median 97.2 ms, p95 118.9 ms.
 
 ## Clean-room run
 
@@ -28,13 +30,13 @@ Bootstrap was started from a Python 3.13 interpreter on PATH; `tasks.py` created
 
 Each test runs against the real production build served by the real service with an empty workspace, in a fresh browser profile. Chromium starts with every host except 127.0.0.1 unresolvable, and a fixture fails any test that logs a console error or requests a non-local URL.
 
-1. Scene 1: fresh profile (empty storage); totals 331,449,281 and 334,735,155; proof gives 3,285,874; "no upper limit" with the first total alone; reveal shows cell B57 equal; including the original row gives `ALREADY_EXPOSED`.
+1. Scene 1: fresh profile (empty storage); headline "Two official totals. One row the solver is not given."; totals 331,449,281 and 334,735,155; proof gives 3,285,874; "no upper limit" with the first total alone; reveal shows cell B57 equal; including the original row gives `ALREADY_EXPOSED`.
 2. Sources page shows the NASA acknowledgment verbatim and never says "privacy safe".
 3. Scene 2 in two tabs: C eligible (0–43,775,479); second tab loads draft B, records revision 2; first tab shows the expired banner naming B, offers no record button; recheck gives `EXACT` 4,237,256 with a three-step proof (A, B, C); sandbox remove B → eligible 0–43,775,479; reset clears; ledger still revision 2; history lists revision 2.
 4. Scene 3: nearest 5 and nearest 10 both print 43,775,480; 4,237,255–4,237,259 (5 values, held) versus 4,237,252–4,237,261 (10 values, eligible); "Use in draft" switches the mode and rechecks; witnesses at 4,237,252 and 4,237,261; typing 4,237,257 triggers a server witness call returning `feasible: true, verified: true`; 4,237,262 is rejected by the solver; the slider (Home key) recomputes at 4,237,252.
 5. Scene 4 (NASA): `EXACT` 251; proof sources in order R, T, F, B, C (path 2→5→0→4→1→3); graph tab lists LIMIT relationships; with C removed and 1601–1700 also protected, the sandbox shows 1601–1700 exactly 248 and 1701–1800 not exact.
 6. 48 windows: Run all → 48/48 and 48 passing tiles; drill-down shows a match; after reload the cached result is labelled with engine version and input digest.
-7. Import of unseen JSON: total 11 with first bin 5 → `EXACT` 6; nearest 5 → 4–8 (held, too few values); nearest 10 → 0–6 (eligible); a random case (total and first value drawn at run time, recorded as a test annotation) gives total − first; a structurally broken file lists `/scope` errors; malformed JSON shows an error and stays on Import.
+7. Import of unseen JSON: total 11 with first bin 5 → `EXACT` 6; nearest 5 → 4–8 (held, too few values); nearest 10 → 0–6 (eligible); a random case (total and first value drawn at run time, recorded as a test annotation) gives total − first; the Challenge page's "Check my numbers" box with 23 and 9 creates a fresh case that holds with exactly 14; a structurally broken file lists `/scope` errors; malformed JSON shows an error and stays on Import.
 8. Keyboard only: skip link is the first Tab stop; Run the proof and Reveal by Tab + Enter; inspector tabs move with arrow keys and keep focus; the About drawer opens with Enter and closes with Escape.
 9. Approve on a separate service: record revision 2, download the public file, parse it: exactly `{"scope": "survey-3", "rows": [{"left": 0, "right": 2, "mode": "exact", "display": 19}]}` and no `exact_value`; stop the service, start it again on the same workspace, reload: revision 2 and its history are still there; `POST /reproduce` with the downloaded file returns `reproduced: true`.
 10–14. Layouts 390×844, 768×1024, 1366×768, 1440×900 and 200% zoom (683×384 CSS px at 2× pixels): Challenge (after a proof), a workspace with a proof, Cases, Import, Benchmarks and Sources have no horizontal page overflow; full-page screenshots saved to `docs/screenshots/`.
@@ -48,7 +50,8 @@ Screenshots were inspected by eye. Defects found and fixed during this pass: tab
 
 | Run | Cold first call | Median | p95 | Max | Target |
 |---|---|---|---|---|---|
-| Project folder | 120.0 ms | **97.2 ms** | **118.9 ms** | 130.1 ms | median < 250 ms, p95 < 1 s |
+| Project folder (2026-12-10) | 68.7 ms | **94.3 ms** | **117.2 ms** | 142.0 ms | median < 250 ms, p95 < 1 s |
+| Project folder (2026-12-09) | 120.0 ms | 97.2 ms | 118.9 ms | 130.1 ms | same |
 | Clean room | 65.1 ms | 101.4 ms | 128.7 ms | 190.9 ms | same |
 
 Server-reported medians: Relate graph read about 15 ms, solve about 61 ms. Service start-up to healthy about 1–1.7 s.
