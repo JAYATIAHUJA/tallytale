@@ -11,7 +11,7 @@ const resultBig = (p: import("@playwright/test").Page) => p.locator(".decision .
 test("fresh profile: scene 1 infers Puerto Rico, reveals B57, and the original row is already exposed", async ({ page }) => {
   await page.goto("/");
   expect(await page.evaluate(() => sessionStorage.length + localStorage.length)).toBe(0);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Two official totals. One held-out row.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Two official totals. One row the solver is not given.");
   await expect(page.locator(".facts")).toContainText("331,449,281");
   await expect(page.locator(".facts")).toContainText("334,735,155");
   await page.getByRole("button", { name: "Run the proof" }).click();
@@ -204,6 +204,15 @@ test("import unseen JSON: total 11 with first 5 forces 6; rounding modes; a rand
   await expect(page).toHaveURL(/#\/case\/two-bin-/);
   await page.getByRole("button", { name: "Run the proof" }).click();
   await expect(resultBig(page)).toHaveText((total - first).toLocaleString("en-US"));
+
+  await page.goto("/");
+  await page.getByLabel("Published total").fill("23");
+  await page.getByLabel("First part, about to be published").fill("9");
+  await page.getByRole("button", { name: "Check my numbers" }).click();
+  await expect(page).toHaveURL(/#\/case\/your-numbers-/);
+  await page.getByRole("button", { name: "Run the proof" }).click();
+  await expect(resultBig(page)).toHaveText("14");
+  await expect(decision(page)).toHaveText("Hold: determines a single value");
 
   await importJson(page, { version: 1, scope: { id: "x" } }, "broken.json");
   await expect(page.locator(".errorbox")).toContainText("Input does not match the contract");

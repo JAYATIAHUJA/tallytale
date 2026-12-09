@@ -34,7 +34,7 @@ def census_pr(snap):
     }
     meta = {
         "template": "census-pr", "kind": "official", "title": "Two official totals",
-        "purpose": "Blind reconstruction benchmark: infer Puerto Rico's held-out row from two genuine published totals.",
+        "purpose": "Known-answer drill: infer Puerto Rico's row, which the solver is not given, from two genuine published totals in the same spreadsheet.",
         "data_label": OFFICIAL, "benchmark": "census-pr", "notes": COMPLETE_NOTE,
         "row_meta": {
             "US_TOTAL": {"label": OFFICIAL, "locator": f"Census 2020 Table 2, sheet 'Table 2', cell {t51['cell']} ({t51['row_label']})"},

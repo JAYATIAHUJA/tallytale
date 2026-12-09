@@ -144,6 +144,10 @@ input[aria-invalid="true"] { border-color: var(--rust); box-shadow: 0 0 0 2px va
 .match.bad { border-color: var(--rust); background: var(--rust-bg); }
 .controls { border-top: 1px solid var(--line-2); padding-top: 12px; margin-top: 12px; }
 .scenes { margin-top: 26px; }
+.try-mine { border: 1px dashed var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 18px 0; }
+.try-mine h2 { margin-top: 0; }
+.try-mine label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+.try-mine .row { align-items: flex-end; }
 .scene-list { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
 .scene-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
 

@@ -13,7 +13,7 @@ interface PrBench {
 }
 
 const SCENES = [
-  { k: "1", title: "Two official totals", text: "Infer Puerto Rico from two published totals, then check against the held-out row." },
+  { k: "1", title: "Two official totals", text: "Infer Puerto Rico from two published totals, then compare with its own row, which the solver is not given." },
   { k: "2", title: "Two reviewers", text: "A preview that was correct goes stale when another reviewer records a release.", template: "pacific", guide: "2" },
   { k: "3", title: "Same printed answer, different information", text: "With reviewer 2's release B recorded, nearest 5 and nearest 10 print the same figure for C but leave 5 versus 10 possibilities.", template: "pacific", guide: "3", tab: "compare" },
   { k: "4", title: "Another domain", text: "The same solver on five centuries of NASA eclipse counts, with a second protected target.", template: "nasa", guide: "4" },
@@ -27,6 +27,7 @@ export function Challenge({ route }: { route: Route }) {
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [announce, setAnnounce] = useState("");
+  const [mine, setMine] = useState({ total: "", first: "" });
   const scene = route.query.get("scene") || "1";
 
   useEffect(() => {
@@ -80,6 +81,25 @@ export function Challenge({ route }: { route: Route }) {
     await api.approve(c.id, { base_revision: r.base_revision, digest: r.fingerprint, engine_version: r.engine, request_id: newRequestId(), draft: c.drafts.second_reviewer });
     return c.id;
   }
+  // A two-bin case built from numbers the visitor types, so the result cannot have been prepared in advance.
+  async function tryMine() {
+    const total = Number(mine.total), first = Number(mine.first);
+    if (!Number.isInteger(total) || !Number.isInteger(first) || total < 0 || first < 0 || first > total) {
+      setErr("Enter two whole numbers with the first part no larger than the total."); return;
+    }
+    setBusy("mine"); setErr(null);
+    const doc = {
+      version: 1, title: `Your numbers: total ${total}, first part ${first}`,
+      scope: { id: "your-numbers", snapshot: "X01", universe: "all", measure: "count", unit: "items", bins: ["First", "Second"] },
+      revision: 1, history_complete: true,
+      policy: { id: "demo-v1", min_values: 6, allowed_modes: ["exact", "nearest5", "nearest10"] },
+      targets: [{ id: "Second", left: 1, right: 2 }],
+      history: [{ id: "TOTAL", scope: "your-numbers", left: 0, right: 2, mode: "exact", display: total }],
+      draft: [{ id: "FIRST", scope: "your-numbers", left: 0, right: 1, mode: "exact", exact_value: first }],
+    };
+    try { const c = await api.createCase(JSON.stringify(doc)); go(`/case/${c.id}`); }
+    catch (e) { setErr(e instanceof ApiError ? e.body.message : String(e)); setBusy(""); }
+  }
   async function resetDemo() {
     setBusy("reset");
     try {
@@ -112,7 +132,7 @@ export function Challenge({ route }: { route: Route }) {
     <div className="page challenge">
       <Announcer message={announce} />
       <p className="kicker">When numbers reveal more than they should</p>
-      <h1>Two official totals. One held-out row.</h1>
+      <h1>Two official totals. One row the solver is not given.</h1>
       <div className="three">
         <section aria-labelledby="k1">
           <h2 id="k1">What a reader knows</h2>
@@ -124,9 +144,9 @@ export function Challenge({ route }: { route: Route }) {
           <TruthLabel text="Official observation" />
         </section>
         <section aria-labelledby="k2">
-          <h2 id="k2">What is held out</h2>
-          <p>Puerto Rico's own row (cell B57). The solver never sees it. It is opened only after solving, by a separate checker.</p>
-          <p className="muted small">This is a blind reconstruction benchmark with deliberately limited inputs, not a privacy incident. The Census Bureau publishes this value and does not endorse this app.</p>
+          <h2 id="k2">What the solver is not given</h2>
+          <p>Puerto Rico's own row (cell B57). It sits in the same public spreadsheet, so this is a drill with a known answer, not a discovery. The solver gets only B56 and B58; a separate checker opens B57 after solving.</p>
+          <p className="muted small">Not a privacy incident: the Census Bureau publishes this value and does not endorse this app. To test numbers nobody prepared, use the box below.</p>
           <TruthLabel text="Simulated review" />
         </section>
         <section aria-labelledby="k3">
@@ -138,6 +158,15 @@ export function Challenge({ route }: { route: Route }) {
           </div>
         </section>
       </div>
+      <section className="try-mine" aria-labelledby="mine-h">
+        <h2 id="mine-h">Try numbers nobody prepared</h2>
+        <p className="small">A total over two parts is already published. You are about to publish the first part. Type any values; Tallytale builds a fresh case, stores it in its own Relate file, and shows what a reader could then work out about the second part, with the proof.</p>
+        <div className="row gap wrap">
+          <label>Published total<input type="number" min={0} className="num-input" value={mine.total} onChange={(e) => setMine({ ...mine, total: e.target.value })} /></label>
+          <label>First part, about to be published<input type="number" min={0} className="num-input" value={mine.first} onChange={(e) => setMine({ ...mine, first: e.target.value })} /></label>
+          <button className="btn" onClick={tryMine} disabled={!!busy || mine.total === "" || mine.first === ""}>{busy === "mine" ? "Building the case…" : "Check my numbers"}</button>
+        </div>
+      </section>
       {err && <ErrorBox title="Something went wrong" message={err} action={<button className="btn ghost small" onClick={() => location.reload()}>Reload</button>} />}
       {t && cs && (
         <section className="challenge-result" aria-live="polite">
