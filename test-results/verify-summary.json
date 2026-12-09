@@ -1,0 +1,35 @@
+{
+  "run_at": "2026-12-09T08:18:24Z",
+  "results": [
+    {
+      "step": "python tests (unit, oracle, Relate persistence, API)",
+      "exit_code": 0,
+      "seconds": 12.1
+    },
+    {
+      "step": "pinned source hashes and supplied-extract cross-check",
+      "exit_code": 0,
+      "seconds": 0.4
+    },
+    {
+      "step": "public-data benchmarks (Census PR, Pacific, NASA, 48 windows)",
+      "exit_code": 0,
+      "seconds": 0.8
+    },
+    {
+      "step": "UI typecheck and production build",
+      "exit_code": 0,
+      "seconds": 5.7
+    },
+    {
+      "step": "browser acceptance suite (Playwright, offline)",
+      "exit_code": 0,
+      "seconds": 70.9
+    },
+    {
+      "step": "performance: 100 previews, 64 bins, 256 rows, 16 targets",
+      "exit_code": 0,
+      "seconds": 13.5
+    }
+  ]
+}

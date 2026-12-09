@@ -1,0 +1,54 @@
+{
+  "fixture": {
+    "bins": 64,
+    "recorded_rows": 256,
+    "recorded_modes": "nearest10 or fewer-than, spans of 4-64 bins",
+    "targets": 16,
+    "previews": 100,
+    "seed": 20261209,
+    "limit_edges_read_per_preview": 588,
+    "draft_rows_per_preview": "1-3",
+    "data": "Synthetic test"
+  },
+  "measured": "HTTP round trip per POST /v1/cases/{id}/preview from a fresh service process (graph read in Relate + solve + independent verify + receipt)",
+  "all_ms": {
+    "median": 97.2,
+    "p95": 118.9,
+    "max": 130.1,
+    "min": 66.8
+  },
+  "cold_first_ms": 120.0,
+  "warm_ms": {
+    "median": 97.2,
+    "p95": 118.8,
+    "max": 130.1
+  },
+  "server_reported_median_ms": {
+    "graph_read": 15.5,
+    "solve": 62.7
+  },
+  "service_startup_s": 2.32,
+  "fixture_import_ms": 112.8,
+  "decisions": {
+    "ELIGIBLE": 79,
+    "NARROW": 19,
+    "EXACT": 2
+  },
+  "targets": {
+    "median_ms_lt": 250,
+    "p95_ms_lt": 1000
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "cpu_count": 16,
+    "python": "3.12.13",
+    "relate_db": "1.6.0",
+    "fastapi": "0.166.0",
+    "uvicorn": "0.56.0",
+    "httpx": "0.29.0"
+  },
+  "run_at": "2026-12-09T08:18:24Z",
+  "pass": true
+}

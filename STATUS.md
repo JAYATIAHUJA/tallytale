@@ -1,0 +1,34 @@
+# Tallytale build status
+
+Last updated: 2026-12-09 (build complete; submission steps outstanding)
+
+## Done (verified by running)
+
+- Backend: validation, integer rounding, difference-constraint solver, witnesses, independent verifier, decision engine; one embedded Relate file per case with an owner thread, staged previews, idempotent approvals, export and reproduce; FastAPI service and CLI.
+- Official sources fetched 2026-12-09T07:20Z, pinned with SHA-256 in `data/official/`.
+- UI: Challenge (scene 1 and guided scenes 2–4), Cases, workspace (decision panel, coverage, draft editor, Proof, Compare rules, Possible populations, Sandbox, History, Graph), Import, Benchmarks, Sources.
+- `tasks.py` bootstrap / start / verify / inspect / seed / refresh; `pyproject.toml`; hash-locked `requirements.lock`; `web/package-lock.json`; `.gitignore`.
+- JSON Schema `schema/case.schema.json`, examples in `examples/`, schema tests.
+- Docs: README, METHODOLOGY, ARCHITECTURE, QUERIES, TEST_RESULTS, DEMO_SCRIPT, SUBMISSION (Devpost draft, criteria table, topics checklist), AI_DISCLOSURE, NOTICES, LICENSE (MIT).
+- Temporary spike files removed.
+
+## Evidence (2026-12-09, details in docs/TEST_RESULTS.md)
+
+- `python tasks.py verify`: all 6 steps pass. pytest 919 passed; sources true; benchmarks match, 48/48 windows; UI build; Playwright 15 passed (offline, 5 layouts incl. 200% zoom, keyboard, two tabs, restart, export); perf median 97.2 ms, p95 118.9 ms (targets 250 ms / 1 s).
+- Clean-room copy: bootstrap from locks + verify, all 6 steps pass (perf median 101.4 ms, p95 128.7 ms).
+- Silent 71 s screen capture of the demo flow: `docs/demo-capture-silent.webm`.
+
+## Known gaps / defects
+
+- No narrated demo video yet (script ready in docs/DEMO_SCRIPT.md).
+- Not published: no GitHub repository, topics or Devpost submission (requires the entrant's authorization).
+- Tested only on Windows 11 with Chromium.
+- `npm ci` reports audit advisories for dev-only tooling at the pinned versions; not reviewed in detail. The shipped bundle contains only React and React DOM.
+- Starlette's TestClient prints a deprecation warning about httpx; filtered in pytest config, no functional effect.
+
+## Next command
+
+```
+python tasks.py start        # then open http://127.0.0.1:8765
+python tasks.py verify       # re-run every check
+```
