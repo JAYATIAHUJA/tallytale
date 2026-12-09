@@ -1,0 +1,55 @@
+area,population,kind,cell,row_label
+Alabama,5024279,area,B5,Alabama
+Alaska,733391,area,B6,Alaska
+Arizona,7151502,area,B7,Arizona
+Arkansas,3011524,area,B8,Arkansas
+California,39538223,area,B9,California
+Colorado,5773714,area,B10,Colorado
+Connecticut,3605944,area,B11,Connecticut
+Delaware,989948,area,B12,Delaware
+District_of_Columbia,689545,area,B13,District of Columbia
+Florida,21538187,area,B14,Florida
+Georgia,10711908,area,B15,Georgia
+Hawaii,1455271,area,B16,Hawaii
+Idaho,1839106,area,B17,Idaho
+Illinois,12812508,area,B18,Illinois
+Indiana,6785528,area,B19,Indiana
+Iowa,3190369,area,B20,Iowa
+Kansas,2937880,area,B21,Kansas
+Kentucky,4505836,area,B22,Kentucky
+Louisiana,4657757,area,B23,Louisiana
+Maine,1362359,area,B24,Maine
+Maryland,6177224,area,B25,Maryland
+Massachusetts,7029917,area,B26,Massachusetts
+Michigan,10077331,area,B27,Michigan
+Minnesota,5706494,area,B28,Minnesota
+Mississippi,2961279,area,B29,Mississippi
+Missouri,6154913,area,B30,Missouri
+Montana,1084225,area,B31,Montana
+Nebraska,1961504,area,B32,Nebraska
+Nevada,3104614,area,B33,Nevada
+New_Hampshire,1377529,area,B34,New Hampshire
+New_Jersey,9288994,area,B35,New Jersey
+New_Mexico,2117522,area,B36,New Mexico
+New_York,20201249,area,B37,New York
+North_Carolina,10439388,area,B38,North Carolina
+North_Dakota,779094,area,B39,North Dakota
+Ohio,11799448,area,B40,Ohio
+Oklahoma,3959353,area,B41,Oklahoma
+Oregon,4237256,area,B42,Oregon
+Pennsylvania,13002700,area,B43,Pennsylvania
+Rhode_Island,1097379,area,B44,Rhode Island
+South_Carolina,5118425,area,B45,South Carolina
+South_Dakota,886667,area,B46,South Dakota
+Tennessee,6910840,area,B47,Tennessee
+Texas,29145505,area,B48,Texas
+Utah,3271616,area,B49,Utah
+Vermont,643077,area,B50,Vermont
+Virginia,8631393,area,B51,Virginia
+Washington,7705281,area,B52,Washington
+West_Virginia,1793716,area,B53,West Virginia
+Wisconsin,5893718,area,B54,Wisconsin
+Wyoming,576851,area,B55,Wyoming
+Total_50_states_and_DC,331449281,total_50_dc,B56,TOTAL RESIDENT POPULATION1
+Puerto_Rico,3285874,area,B57,Puerto Rico
+Total_including_Puerto_Rico,334735155,total_with_pr,B58,"TOTAL RESIDENT POPULATION, INCLUDING PUERTO RICO"

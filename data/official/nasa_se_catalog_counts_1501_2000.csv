@@ -1,0 +1,6 @@
+period,all_eclipses,url,locator
+1501-1600,228,https://eclipse.gsfc.nasa.gov/SEcat5/SE1501-1600.html,"Statistics table, row 'All Eclipses', column 'Number'"
+1601-1700,248,https://eclipse.gsfc.nasa.gov/SEcat5/SE1601-1700.html,"Statistics table, row 'All Eclipses', column 'Number'"
+1701-1800,251,https://eclipse.gsfc.nasa.gov/SEcat5/SE1701-1800.html,"Statistics table, row 'All Eclipses', column 'Number'"
+1801-1900,242,https://eclipse.gsfc.nasa.gov/SEcat5/SE1801-1900.html,"Statistics table, row 'All Eclipses', column 'Number'"
+1901-2000,228,https://eclipse.gsfc.nasa.gov/SEcat5/SE1901-2000.html,"Statistics table, row 'All Eclipses', column 'Number'"

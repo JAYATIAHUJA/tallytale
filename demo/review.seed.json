@@ -1,0 +1,44 @@
+{
+  "store": "review.rl",
+  "engine": "tallytale-engine/1.0.0",
+  "relate_db": "1.6.0",
+  "data": "Synthetic test (survey-3)",
+  "steps": [
+    {
+      "step": "preview B (exact 25)",
+      "decision": "ELIGIBLE"
+    },
+    {
+      "step": "approve B",
+      "revision": 2
+    },
+    {
+      "step": "preview C exact (19)",
+      "decision": "EXACT",
+      "proposed": "exactly 2"
+    },
+    {
+      "step": "preview C nearest10",
+      "decision": "ELIGIBLE",
+      "proposed": "0 to 7"
+    },
+    {
+      "step": "approve C nearest10",
+      "revision": 3
+    }
+  ],
+  "export_r3": {
+    "scope": "survey-3",
+    "rows": [
+      {
+        "left": 0,
+        "right": 2,
+        "mode": "nearest10",
+        "display": 20
+      }
+    ]
+  },
+  "graph_content_sha256": "060de489820885b96385ff186ec60f1e8d4e1ea2db79ca5e4db701b9399b3248",
+  "regenerate": "python tasks.py seed",
+  "note": "Timestamps differ between runs; the graph content digest excludes them."
+}

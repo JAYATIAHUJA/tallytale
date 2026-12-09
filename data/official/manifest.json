@@ -1,0 +1,52 @@
+{
+  "snapshot_version": "20261209T072020Z",
+  "parser_version": "tallytale-sources/1.0.0",
+  "sources": [
+    {
+      "publisher": "U.S. Census Bureau",
+      "dataset": "2020 Census Apportionment Results",
+      "table": "Table 2. Resident Population for the 50 States, the District of Columbia, and Puerto Rico: 2020 Census",
+      "canonical_url": "https://www.census.gov/data/tables/2020/dec/2020-apportionment-data.html",
+      "direct_url": "https://www2.census.gov/programs-surveys/decennial/2020/data/apportionment/apportionment-2020-table02.xlsx",
+      "pdf_url": "https://www2.census.gov/programs-surveys/decennial/2020/data/apportionment/apportionment-2020-table02.pdf",
+      "observation_date": "2020-04-01",
+      "unit": "persons (resident population)",
+      "sheet": "Table 2",
+      "rights": "Work of the U.S. federal government; generally not subject to U.S. copyright (17 U.S.C. 105). Entrant should confirm before publication.",
+      "acknowledgment": "Source: U.S. Census Bureau, 2020 Census Apportionment Results, Table 2. Not endorsed by the Census Bureau.",
+      "file": "census_2020_table02_resident.csv",
+      "accessed": "2026-12-09T07:20:20+00:00",
+      "raw_sha256": "70346bd7bb2019b48e7da57dcfc9ebdcbfcafdbec7650a5dd1d9638b1968a9e9",
+      "normalized_sha256": "8bfd681fb6b69790968c32ede49b7a8c5dd19a959fb3bda2ff336d4f5c32c30c",
+      "row_count": 54,
+      "locator": "sheet 'Table 2', column B, rows 5-58"
+    },
+    {
+      "publisher": "NASA Goddard Space Flight Center",
+      "dataset": "Five Millennium Catalog of Solar Eclipses",
+      "table": "Statistics table on each century page, row 'All Eclipses', column 'Number'",
+      "canonical_url": "https://eclipse.gsfc.nasa.gov/SEcat5/SEcatalog.html",
+      "unit": "catalogued solar eclipses per century",
+      "rights": "NASA content; generally not subject to U.S. copyright. Acknowledgment required by the catalog.",
+      "acknowledgment": "Eclipse Predictions by Fred Espenak (NASA's GSFC)",
+      "file": "nasa_se_catalog_counts_1501_2000.csv",
+      "accessed": "2026-12-09T07:20:20+00:00",
+      "raw_sha256": {
+        "1501-1600": "5ce0b29108c519a637d744bbc75b812f345f37d0dcb11c9b7fbda22469e3071c",
+        "1601-1700": "fe715ec1c0cfd76dac49c9f98243aa058d14d6a40f3ce87d562c11f1e3779bd7",
+        "1701-1800": "7441b8551f0e9aa133485e75416954f4f7ad2da2b202a3066f2344f8bd7e5998",
+        "1801-1900": "fad2174dd56b9c663db73975a83bedc1136a4bb3a79248f6ff0fcab9f51a848f",
+        "1901-2000": "1daf90d8b3f1763a09b45cc0d838150fc09edbef711fe1be80f2e0c0d8f6d5ff"
+      },
+      "normalized_sha256": "f371f635b89d744d242e058b6814d04eb74338a6bf5d8ef89e3caf09e626c99f",
+      "row_count": 5,
+      "pages": {
+        "1501-1600": "https://eclipse.gsfc.nasa.gov/SEcat5/SE1501-1600.html",
+        "1601-1700": "https://eclipse.gsfc.nasa.gov/SEcat5/SE1601-1700.html",
+        "1701-1800": "https://eclipse.gsfc.nasa.gov/SEcat5/SE1701-1800.html",
+        "1801-1900": "https://eclipse.gsfc.nasa.gov/SEcat5/SE1801-1900.html",
+        "1901-2000": "https://eclipse.gsfc.nasa.gov/SEcat5/SE1901-2000.html"
+      }
+    }
+  ]
+}
