@@ -1,0 +1,30 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+
+# Node / UI
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+
+# Runtime state (case files live here; never commit private cases)
+workspace/
+.e2e/
+.tmp-ui/
+test-results/e2e-artifacts/
+test-results/demo-video/
+test-results/*.png
+
+# Opt-in source refresh output (review before adopting a new vintage)
+data/official/refresh/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
