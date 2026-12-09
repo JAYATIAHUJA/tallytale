@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "title": "Five-bin synthetic fixture",
+  "scope": {
+    "id": "town-5",
+    "snapshot": "T01",
+    "universe": "households",
+    "measure": "count",
+    "unit": "households",
+    "bins": [
+      "North",
+      "Arc",
+      "Center",
+      "Park",
+      "South"
+    ]
+  },
+  "revision": 1,
+  "history_complete": true,
+  "policy": {
+    "id": "demo-v1",
+    "min_values": 6,
+    "allowed_modes": [
+      "exact",
+      "nearest5",
+      "nearest10"
+    ]
+  },
+  "targets": [
+    {
+      "id": "Center",
+      "left": 2,
+      "right": 3
+    }
+  ],
+  "history": [
+    {
+      "id": "R",
+      "scope": "town-5",
+      "left": 2,
+      "right": 5,
+      "mode": "exact",
+      "display": 16
+    },
+    {
+      "id": "T",
+      "scope": "town-5",
+      "left": 0,
+      "right": 5,
+      "mode": "exact",
+      "display": 27
+    },
+    {
+      "id": "F",
+      "scope": "town-5",
+      "left": 0,
+      "right": 4,
+      "mode": "exact",
+      "display": 22
+    }
+  ],
+  "draft": [
+    {
+      "id": "B",
+      "scope": "town-5",
+      "left": 1,
+      "right": 4,
+      "mode": "exact",
+      "exact_value": 18
+    },
+    {
+      "id": "C",
+      "scope": "town-5",
+      "left": 1,
+      "right": 3,
+      "mode": "exact",
+      "exact_value": 11
+    }
+  ]
+}

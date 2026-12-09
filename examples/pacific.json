@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "title": "Pacific live review (counts calculated from Census 2020 Table 2; simulated review)",
+  "scope": {
+    "id": "pacific-3",
+    "snapshot": "census2020.T2.resident",
+    "universe": "resident_population",
+    "measure": "persons",
+    "unit": "persons",
+    "bins": [
+      "California",
+      "Oregon",
+      "Washington"
+    ]
+  },
+  "revision": 1,
+  "history_complete": true,
+  "policy": {
+    "id": "demo-v1",
+    "min_values": 6,
+    "allowed_modes": [
+      "exact",
+      "nearest5",
+      "nearest10"
+    ]
+  },
+  "targets": [
+    {
+      "id": "Oregon",
+      "left": 1,
+      "right": 2
+    }
+  ],
+  "history": [
+    {
+      "id": "A",
+      "scope": "pacific-3",
+      "left": 0,
+      "right": 3,
+      "mode": "exact",
+      "display": 51480760
+    }
+  ],
+  "draft": [
+    {
+      "id": "C",
+      "scope": "pacific-3",
+      "left": 0,
+      "right": 2,
+      "mode": "exact",
+      "exact_value": 43775479
+    }
+  ]
+}

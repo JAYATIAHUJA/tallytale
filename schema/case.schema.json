@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tallytale.local/schema/case.schema.json",
+  "title": "Tallytale case file",
+  "description": "An aggregate-only review case: an ordered list of bins, earlier publications over half-open bin intervals [left, right), protected targets, a policy and an optional private draft. Cross-field rules that JSON Schema cannot express are enforced by tallytale/validate.py and listed under x-tallytale-rules.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "scope", "revision", "history_complete", "policy", "targets", "history"],
+  "properties": {
+    "version": { "const": 1 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "revision": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+    "history_complete": {
+      "type": "boolean",
+      "description": "true only if every earlier publication from this dataset is listed in history. Unknown context cannot pass."
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "snapshot", "universe", "measure", "unit", "bins"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ident" },
+        "snapshot": { "$ref": "#/$defs/ident" },
+        "universe": { "$ref": "#/$defs/ident" },
+        "measure": { "$ref": "#/$defs/ident" },
+        "unit": { "$ref": "#/$defs/ident" },
+        "bins": {
+          "type": "array", "minItems": 2, "maxItems": 64, "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ident" },
+          "description": "Ordered, non-overlapping bins. Boundary i sits before bin i; boundaries run 0..len(bins)."
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "min_values", "allowed_modes"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ident" },
+        "min_values": { "type": "integer", "minimum": 2, "maximum": 100, "description": "A target passes only if at least this many integer values remain possible." },
+        "allowed_modes": {
+          "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true,
+          "items": { "enum": ["exact", "nearest5", "nearest10"] }
+        }
+      }
+    },
+    "targets": {
+      "type": "array", "minItems": 1, "maxItems": 16,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "left", "right"],
+        "properties": { "id": { "$ref": "#/$defs/ident" }, "left": { "$ref": "#/$defs/boundary" }, "right": { "$ref": "#/$defs/boundary" } }
+      }
+    },
+    "history": { "type": "array", "maxItems": 256, "items": { "$ref": "#/$defs/publishedRow" } },
+    "draft": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/draftRow" } }
+  },
+  "$defs": {
+    "ident": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,47}$" },
+    "boundary": { "type": "integer", "minimum": 0, "maximum": 64 },
+    "count": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+    "publishedRow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "scope", "left", "right", "mode", "display"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ident" },
+        "scope": { "$ref": "#/$defs/ident" },
+        "left": { "$ref": "#/$defs/boundary" },
+        "right": { "$ref": "#/$defs/boundary" },
+        "mode": { "enum": ["exact", "nearest5", "nearest10", "below"], "description": "below means the published text was 'fewer than display'." },
+        "display": { "$ref": "#/$defs/count" }
+      },
+      "allOf": [
+        { "if": { "properties": { "mode": { "const": "nearest5" } } }, "then": { "properties": { "display": { "multipleOf": 5 } } } },
+        { "if": { "properties": { "mode": { "const": "nearest10" } } }, "then": { "properties": { "display": { "multipleOf": 10 } } } },
+        { "if": { "properties": { "mode": { "const": "below" } } }, "then": { "properties": { "display": { "minimum": 1 } } } }
+      ]
+    },
+    "draftRow": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "scope", "left", "right", "mode", "exact_value"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ident" },
+        "scope": { "$ref": "#/$defs/ident" },
+        "left": { "$ref": "#/$defs/boundary" },
+        "right": { "$ref": "#/$defs/boundary" },
+        "mode": { "enum": ["exact", "nearest5", "nearest10"] },
+        "exact_value": { "$ref": "#/$defs/count", "description": "Private. Never exported; only the rounded display is published." }
+      }
+    }
+  },
+  "x-tallytale-rules": [
+    "Every interval satisfies 0 <= left < right <= len(scope.bins).",
+    "Every row's scope equals scope.id (otherwise OUT_OF_SCOPE).",
+    "Source IDs are unique across history and draft; 'pin' and 'nonnegative' are reserved (case-insensitive).",
+    "Target IDs are unique.",
+    "Draft modes must be listed in policy.allowed_modes.",
+    "Counts are written without a decimal point (11, not 11.0). JSON Schema treats 11.0 as an integer; the server rejects it.",
+    "A missing history_complete is reported as INCOMPLETE; duplicate JSON keys, NaN/Infinity, non-UTF-8 and files over 1 MiB are INVALID."
+  ]
+}

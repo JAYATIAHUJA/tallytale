@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "title": "Two-bin teaching case",
+  "scope": { "id": "two-bin", "snapshot": "X01", "universe": "all", "measure": "count", "unit": "items", "bins": ["First", "Second"] },
+  "revision": 1,
+  "history_complete": true,
+  "policy": { "id": "demo-v1", "min_values": 6, "allowed_modes": ["exact", "nearest5", "nearest10"] },
+  "targets": [{ "id": "Second", "left": 1, "right": 2 }],
+  "history": [{ "id": "TOTAL", "scope": "two-bin", "left": 0, "right": 2, "mode": "exact", "display": 11 }],
+  "draft": [{ "id": "FIRST", "scope": "two-bin", "left": 0, "right": 1, "mode": "exact", "exact_value": 5 }]
+}

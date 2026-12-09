@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "scope": {
+    "id": "survey-3",
+    "snapshot": "S01",
+    "universe": "eligible",
+    "measure": "positive",
+    "unit": "responses",
+    "bins": [
+      "West",
+      "Middle",
+      "East"
+    ]
+  },
+  "revision": 2,
+  "history_complete": true,
+  "policy": {
+    "id": "demo-v1",
+    "min_values": 6,
+    "allowed_modes": [
+      "exact",
+      "nearest5",
+      "nearest10"
+    ]
+  },
+  "targets": [
+    {
+      "id": "Middle",
+      "left": 1,
+      "right": 2
+    }
+  ],
+  "history": [
+    {
+      "id": "A",
+      "scope": "survey-3",
+      "left": 0,
+      "right": 3,
+      "mode": "exact",
+      "display": 42
+    },
+    {
+      "id": "B",
+      "scope": "survey-3",
+      "left": 1,
+      "right": 3,
+      "mode": "exact",
+      "display": 25
+    }
+  ],
+  "draft": [
+    {
+      "id": "C",
+      "scope": "survey-3",
+      "left": 0,
+      "right": 2,
+      "mode": "nearest10",
+      "exact_value": 19
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "title": "Deliberately invalid: overlapping scope, bad rounding, duplicate ID",
+  "scope": { "id": "bad", "snapshot": "X01", "universe": "all", "measure": "count", "unit": "items", "bins": ["A", "B", "C"] },
+  "revision": 1,
+  "history_complete": true,
+  "policy": { "id": "demo-v1", "min_values": 6, "allowed_modes": ["exact"] },
+  "targets": [{ "id": "B", "left": 1, "right": 2 }],
+  "history": [
+    { "id": "T", "scope": "bad", "left": 0, "right": 3, "mode": "nearest10", "display": 47 },
+    { "id": "T", "scope": "bad", "left": 0, "right": 9, "mode": "exact", "display": 10 }
+  ]
+}
