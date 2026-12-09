@@ -1,0 +1,104 @@
+# Tallytale
+
+**When numbers reveal more than they should.**
+
+Tallytale is a local review tool for anyone who publishes aggregate tables. Before a new total goes out, it asks one question: *combined with everything already published, what can a reader now work out about a protected cell?* It answers with an exact range, a signed arithmetic proof a person can check by hand, and full example populations that a separate checker has verified. Every release is recorded in an embedded [Relate](https://pypi.org/project/relate-db/) graph file, so the next review sees the whole history.
+
+Built for the Relate by Neo4j Hackathon. Everything runs on your machine. Nothing is uploaded.
+
+![Scene 1: two official totals reveal Puerto Rico's held-out row](docs/screenshots/scene1-challenge.png)
+
+## What it shows in two minutes
+
+1. **Two official totals, one held-out row.** The U.S. Census Bureau's 2020 Table 2 prints a total for the 50 states and DC (331,449,281) and a total that also includes Puerto Rico (334,735,155). Tallytale never sees Puerto Rico's own row (cell B57). From the two totals it derives **3,285,874**, then a separate checker opens B57: equal. Ticking "include the original row" shows `ALREADY_EXPOSED`: the source document itself already publishes it.
+2. **Two reviewers, one ledger.** Two browser tabs work on the Pacific states. Tab 1's draft C (California + Oregon) is eligible on its own. Tab 2 records B (Oregon + Washington). Tab 1's preview immediately shows as expired; rechecking gives `B − A + C`, which pins Oregon at exactly **4,237,256**. The sandbox removes B temporarily to show the dependency, inside a transaction that is rolled back.
+3. **Same printed answer, different information.** Publishing C to the nearest 5 or the nearest 10 both print **43,775,480**. With B on record, nearest 5 leaves Oregon at 4,237,255–4,237,259 (5 values, under the floor of 6, held). Nearest 10 leaves 4,237,252–4,237,261 (10 values, eligible under this demo rule). Type any value in that range and the server rebuilds and rechecks a full population.
+4. **Another domain.** The same solver on NASA eclipse counts per century (228, 248, 251, 242, 228). Drafts B and C force the 1701–1800 count (251) through a five-step signed path 2→5→0→4→1→3. Protecting 1601–1700 as well shows that B alone forces it to 248. Eclipse Predictions by Fred Espenak (NASA's GSFC).
+
+A **48-window regression check** derives the middle state of every run of three alphabetical states from three totals and compares it with the official row (48/48, with per-window timings and drill-down).
+
+## Quick start
+
+Requirements: Python 3.12, Node 22 (tested on 22.18), and internet access once for installing dependencies.
+
+```bash
+python tasks.py bootstrap   # .venv from requirements.lock (hash-checked), npm ci, Playwright Chromium, UI build
+python tasks.py start       # http://127.0.0.1:8765  (bound to localhost only)
+python tasks.py verify      # all checks: pytest, source hashes, benchmarks, UI build, browser suite, performance
+```
+
+Other commands:
+
+| Command | What it does |
+|---|---|
+| `python tasks.py inspect [file.rl] [--query "MATCH ..."]` | Read-only view of a case file; defaults to `demo/review.rl` |
+| `python tasks.py seed` | Rebuilds `demo/review.rl` and `demo/review.seed.json` (synthetic data, deterministic graph digest) |
+| `python tasks.py refresh --yes` | **Opt-in, uses the network.** Downloads current Census and NASA sources into a new folder and reports drift. The pinned snapshot is never changed. |
+| `python tasks.py verify --quick` | Skips the browser suite and the performance run |
+
+The app works fully offline after bootstrap. The browser suite runs Chromium with every host except 127.0.0.1 unresolvable and fails on any outside request.
+
+## How and why Relate is used
+
+**Mode: embedded, one Relate file per case** (`workspace/cases/<case-id>.rl`), opened in-process with `relate.connect(path)`. There is no database server.
+
+Why this mode:
+
+- **A case is an audit artifact.** One file holds the scope, every release, every recorded row, the constraint graph and every approval decision. You can copy it, archive it, or open it read-only with `python tasks.py inspect` while nothing else is running.
+- **Private imports stay isolated.** A case imported from someone's own data never shares a store with the demo cases or with another import.
+- **One writer is the right model.** Relate locks a file to a single writer. Tallytale gives each file one owner thread with a bounded queue, so two reviewer tabs are serialized safely and a stale approval is rejected instead of racing.
+- **Transactions do real work.** Previews and sandbox checks stage the draft rows and their constraint edges inside a transaction, read them back through Cypher with everything else, and roll back. Approval writes the same rows and commits. A failed statement rolls the whole transaction back.
+
+What the graph models (full schema in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)):
+
+- `(:Boundary {i})` nodes sit between bins. A published total over bins `[left, right)` becomes a `(:Row)` with `FROM` and `TO` relationships to its two boundaries and `RECORDED_IN` its `(:Release)`.
+- Each row also compiles into two signed `[:LIMIT {w}]` relationships between its boundaries (upper limit forward, minus lower limit backward). Nonnegativity adds a zero-weight `LIMIT` back across every bin.
+- What a reader can infer about a protected cell is a **shortest signed path** over `LIMIT` relationships. Every decision starts with a live Cypher read of those relationships (`MATCH (u:Boundary)-[r:LIMIT]->(v:Boundary) ...`), and the proof the UI animates is that path, edge by edge, with each edge linked back to its source row.
+- `(:Release)-[:FOLLOWS]->(:Release)` orders history; `(:Decision)-[:DECIDED]->(:Release)` records each approval with its request ID (a uniqueness constraint makes retries idempotent).
+
+Query examples: [docs/QUERIES.md](docs/QUERIES.md).
+
+## Truth labels
+
+Every number in the UI carries one of these labels:
+
+| Label | Meaning |
+|---|---|
+| Official observation | A value printed in a pinned official source, with its cell or page locator |
+| Calculated from official observations | A sum of official values, with the cells used |
+| Simulated review | The release order and policy are a scenario; the counts are real |
+| Possible population | Built by the solver and rechecked by independent code; never an observation |
+| Synthetic test | Invented data |
+
+"Eligible under this demo rule" means only that at least the policy floor of integer values remains possible, given the history the case declares complete. It is not a privacy guarantee and does not model readers' other knowledge.
+
+## Documentation
+
+- [docs/METHODOLOGY.md](docs/METHODOLOGY.md): the model, the tightness proof, why every integer in a range is attainable, rounding, complexity, limits
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): components, graph schema, request flow, concurrency
+- [docs/QUERIES.md](docs/QUERIES.md): Cypher used by the app and examples to try
+- [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md): what was run and what it showed, with performance numbers and hardware
+- [docs/screenshots/](docs/screenshots/): real screenshots captured by the browser suite at 390×844, 768×1024, 1366×768, 1440×900 and 200% zoom
+- [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md): two-minute demo script and shot list
+- [docs/SUBMISSION.md](docs/SUBMISSION.md): Devpost draft, judging criteria mapped to evidence, GitHub topics checklist
+- [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md): how AI was used
+- [schema/case.schema.json](schema/case.schema.json) and [examples/](examples/): the import format
+- [NOTICES.md](NOTICES.md): data sources, acknowledgments and third-party software
+- [STATUS.md](STATUS.md): build status and known gaps
+
+## Repository layout
+
+```
+tallytale/        Python package: validation, solver, verifier, Relate store, service, API, CLI
+web/              React + TypeScript UI (Vite) and Playwright browser tests (web/e2e)
+tests/            pytest: unit, 600-case brute-force oracle, Relate persistence, API, schema
+data/official/    pinned Census and NASA snapshots with SHA-256 manifest
+schema/, examples/  import contract and sample cases
+scripts/perf.py   performance measurement
+demo/             seeded synthetic review store
+tasks.py          bootstrap / start / verify / inspect / seed / refresh
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE). Data notices in [NOTICES.md](NOTICES.md). The U.S. Census Bureau and NASA do not endorse this project.
