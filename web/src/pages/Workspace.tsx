@@ -7,6 +7,7 @@ import { GraphInspector } from "../components/GraphInspector";
 import { HistoryView } from "../components/HistoryView";
 import { ProofView, TermExplain } from "../components/ProofView";
 import { Witnesses } from "../components/Witnesses";
+import { Equation, PossibleDots } from "../components/Plain";
 import { Announcer, Drawer, ErrorBox, TruthLabel } from "../components/bits";
 import { DECISION_LABEL, binSpan, countText, download, isHold, modeText, n, newRequestId, pretty, rangeText } from "../format";
 import { go, type Route } from "../router";
@@ -75,6 +76,7 @@ export function Workspace({ caseId, route }: { caseId: string; route: Route }) {
         [{ id: "D1", scope: c.scope.id, left: 0, right: c.scope.bins.length, mode: c.policy.allowed_modes[0], exact_value: 0 }];
       setDraftState(init);
       setTargetId(c.targets[0]?.id || "");
+      if (route.query.get("check") === "1" && !saved) runPreview(init, c);
     });
     return () => { alive = false; };
   }, [caseId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -169,11 +171,11 @@ export function Workspace({ caseId, route }: { caseId: string; route: Route }) {
           <TruthLabel text={cs.data_label} />
         </div>
         <dl className="chips">
-          <div><dt>Snapshot</dt><dd>{cs.scope.snapshot}</dd></div>
-          <div><dt>Ledger</dt><dd>revision {cs.revision}</dd></div>
-          <div><dt>History</dt><dd className={cs.history_complete ? "" : "hold-text"}>{cs.history_complete ? "declared complete" : "NOT complete"}</dd></div>
-          <div><dt>This tab's draft</dt><dd className={unchecked ? "amber-text" : ""}>{pending ? "checking" : unchecked ? "unchecked edit" : stale ? "expired" : "checked"}</dd></div>
-          <div><dt>Policy</dt><dd>{cs.policy.id}, floor {cs.policy.min_values}</dd></div>
+          <div><dt>Data snapshot</dt><dd>{cs.scope.snapshot}</dd></div>
+          <div><dt>Published so far</dt><dd>revision {cs.revision} · {cs.ledger.length} {cs.ledger.length === 1 ? "number" : "numbers"}</dd></div>
+          <div><dt>Earlier releases</dt><dd className={cs.history_complete ? "" : "hold-text"}>{cs.history_complete ? "all listed" : "NOT all listed"}</dd></div>
+          <div><dt>Your plan</dt><dd className={unchecked ? "amber-text" : ""}>{pending ? "checking" : unchecked ? "edited, not checked" : stale ? "expired" : "checked"}</dd></div>
+          <div><dt>Rule</dt><dd>at least {cs.policy.min_values} possible values</dd></div>
         </dl>
         <div className="row gap wrap small">
           <button className="btn ghost small" onClick={() => window.open(`#/case/${caseId}?draft=${cs.drafts.second_reviewer ? "second_reviewer" : "default"}${guide ? "&guide=" + route.query.get("guide") : ""}`, "_blank", "noopener")}>Open a second reviewer tab</button>
@@ -208,7 +210,7 @@ export function Workspace({ caseId, route }: { caseId: string; route: Route }) {
           <Coverage bins={cs.scope.bins} ledger={cs.ledger} draft={draft} proposed={unchecked ? null : receipt?.proposed ?? null} targets={cs.targets}
                     selectedTarget={tsel?.target || targetId} highlight={unchecked ? [] : terms} removed={[]} expand={expand}
                     onSelectRow={(id) => { setSelRow(id); setDrawer("row:" + id); }} selectedRow={selRow} />
-          <h2 className="mt">Private draft <span className="muted small">(this tab only)</span></h2>
+          <h2 className="mt">What you plan to publish <span className="muted small">(private draft, this tab only)</span></h2>
           <DraftEditor scope={cs.scope} policy={cs.policy} draft={draft} onChange={setDraft} takenIds={taken} />
         </section>
         <aside className="ws-right" aria-label="Decision">
@@ -322,6 +324,8 @@ function DecisionPanel({ cs, receipt, unchecked, pending, stale, failure, target
               <div className="result-big">{t.proposed.state === "unbounded" ? <>≥ {n(t.proposed.lower)}</> : t.proposed.state === "exact" ? n(t.proposed.lower) : <>{n(t.proposed.lower)}<span className="dash">–</span>{n(t.proposed.upper)}</>}</div>
               {t.proposed.state === "unbounded" && <div className="hold-text">No upper limit from these reports</div>}
               <div className="result-sub">{countText(t.proposed)} a reader cannot rule out</div>
+              <PossibleDots range={t.proposed} floor={cs.policy.min_values} unit={cs.scope.unit} />
+              {t.upper_terms && t.proposed.upper !== null && t.proposed.state === "exact" && <Equation terms={t.upper_terms} bound={t.proposed.upper} exact />}
               <div className="before-after"><span>Before this batch: <strong>{rangeText(t.baseline)}</strong></span><span>After: <strong>{rangeText(t.proposed)}</strong></span></div>
               <p className="why">{why(t, cs)}</p>
             </div>

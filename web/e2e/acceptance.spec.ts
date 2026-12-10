@@ -11,7 +11,7 @@ const resultBig = (p: import("@playwright/test").Page) => p.locator(".decision .
 test("fresh profile: scene 1 infers Puerto Rico, reveals B57, and the original row is already exposed", async ({ page }) => {
   await page.goto("/");
   expect(await page.evaluate(() => sessionStorage.length + localStorage.length)).toBe(0);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Two official totals. One row the solver is not given.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hiding a small number doesn't hide it.");
   await expect(page.locator(".facts")).toContainText("331,449,281");
   await expect(page.locator(".facts")).toContainText("334,735,155");
   await page.getByRole("button", { name: "Run the proof" }).click();
@@ -58,7 +58,7 @@ test("scene 2: two tabs, B recorded in one, C goes stale in the other, recheck i
   await expect(page.getByRole("button", { name: /^Record as revision/ })).toHaveCount(0);
   await page.screenshot({ path: `${SHOTS}/scene2-stale.png`, fullPage: true });
   await page.getByRole("button", { name: "Recheck against revision 2" }).click();
-  await expect(decision(page)).toHaveText("Hold: determines a single value");
+  await expect(decision(page)).toHaveText("Hold: a reader can work out the exact value");
   await expect(resultBig(page)).toHaveText("4,237,256");
   await page.getByRole("tab", { name: "Proof" }).click();
   await page.getByRole("button", { name: "Skip animation" }).click();
@@ -92,7 +92,7 @@ test("scene 3: nearest 5 and nearest 10 print 43,775,480 but leave 5 versus 10 v
   await expect(n10).toContainText("43,775,480");
   await expect(n5).toContainText("4,237,255 – 4,237,259");
   await expect(n5).toContainText("5 possible values");
-  await expect(n5).toContainText("Hold: too few possible values");
+  await expect(n5).toContainText("Hold: a reader can narrow it to too few values");
   await expect(n10).toContainText("4,237,252 – 4,237,261");
   await expect(n10).toContainText("10 possible values");
   await expect(n10).toContainText("Eligible under this demo rule");
@@ -128,7 +128,7 @@ test("scene 4: NASA five-edge path, second target forced by B alone", async ({ p
   await expect(page).toHaveURL(/#\/case\/nasa-/);
   await expect(page.getByText("Eclipse Predictions by Fred Espenak (NASA's GSFC)").first()).toBeAttached();
   await page.getByRole("button", { name: "Run the proof" }).click();
-  await expect(decision(page)).toHaveText("Hold: determines a single value");
+  await expect(decision(page)).toHaveText("Hold: a reader can work out the exact value");
   await expect(resultBig(page)).toHaveText("251");
   await page.getByRole("button", { name: "Skip animation" }).click();
   const rows = page.locator(".proof-table tbody tr:not(.total)");
@@ -147,7 +147,7 @@ test("scene 4: NASA five-edge path, second target forced by B alone", async ({ p
   const list = page.locator(".sandbox-result .target-list");
   await expect(list.locator("li", { hasText: "C1601 1700" })).toContainText("exactly 248");
   await expect(list.locator("li", { hasText: "C1701 1800" })).not.toContainText("exactly");
-  await expect(page.locator(".sandbox-result")).toContainText("Hold: determines a single value");
+  await expect(page.locator(".sandbox-result")).toContainText("Hold: a reader can work out the exact value");
   await page.screenshot({ path: `${SHOTS}/scene4-second-target.png`, fullPage: true });
 });
 
@@ -186,12 +186,12 @@ test("import unseen JSON: total 11 with first 5 forces 6; rounding modes; a rand
   await importJson(page, twoBinCase(11, 5));
   await expect(page).toHaveURL(/#\/case\/two-bin-/);
   await page.getByRole("button", { name: "Run the proof" }).click();
-  await expect(decision(page)).toHaveText("Hold: determines a single value");
+  await expect(decision(page)).toHaveText("Hold: a reader can work out the exact value");
   await expect(resultBig(page)).toHaveText("6");
   const mode = page.getByLabel("Row FIRST publication mode");
   await mode.selectOption("nearest5");
   await expect(resultBig(page)).toHaveText("4–8");
-  await expect(decision(page)).toHaveText("Hold: too few possible values");
+  await expect(decision(page)).toHaveText("Hold: a reader can narrow it to too few values");
   await mode.selectOption("nearest10");
   await expect(resultBig(page)).toHaveText("0–6");
   await expect(decision(page)).toHaveText("Eligible under this demo rule");
@@ -206,13 +206,22 @@ test("import unseen JSON: total 11 with first 5 forces 6; rounding modes; a rand
   await expect(resultBig(page)).toHaveText((total - first).toLocaleString("en-US"));
 
   await page.goto("/");
-  await page.getByLabel("Published total").fill("23");
-  await page.getByLabel("First part, about to be published").fill("9");
-  await page.getByRole("button", { name: "Check my numbers" }).click();
-  await expect(page).toHaveURL(/#\/case\/your-numbers-/);
-  await page.getByRole("button", { name: "Run the proof" }).click();
-  await expect(resultBig(page)).toHaveText("14");
-  await expect(decision(page)).toHaveText("Hold: determines a single value");
+  await expect(page.getByLabel("Group 2 count", { exact: true })).toHaveValue("3");
+  await page.getByRole("button", { name: "Check what a reader could work out" }).click();
+  await expect(page).toHaveURL(/#\/case\/my-table-/);
+  await expect(resultBig(page)).toHaveText("3");
+  await expect(decision(page)).toHaveText("Hold: a reader can work out the exact value");
+  await expect(page.locator(".decision .equation")).toContainText("82");
+  await expect(page.locator(".decision .equation")).toContainText("= 3");
+  await expect(page.locator(".decision .dots-revealed")).toBeVisible();
+
+  await page.goto("/");
+  await page.getByLabel("Hide group 3 count").check();
+  await page.getByRole("button", { name: "Check what a reader could work out" }).click();
+  await expect(page).toHaveURL(/#\/case\/my-table-/);
+  await expect(decision(page)).toHaveText("Eligible under this demo rule");
+  await expect(resultBig(page)).toHaveText("0–41");
+  await expect(page.locator(".decision .dots-open")).toBeVisible();
 
   await importJson(page, { version: 1, scope: { id: "x" } }, "broken.json");
   await expect(page.locator(".errorbox")).toContainText("Input does not match the contract");
@@ -286,10 +295,13 @@ test("approve, download and parse the public export, then restart the service an
     // The public file for a revision holds exactly the rows that release published, with allowlisted fields only.
     expect(exp).toEqual({ scope: "survey-3", rows: [{ left: 0, right: 2, mode: "exact", display: 19 }] });
     const url = page.url();
+    const before = g.errors.length;
     srv.kill();
     await new Promise((r) => srv.once("exit", r));
     srv = startServer(port, ws);
     await waitHealthy(port);
+    // Requests the open page makes while the service is deliberately stopped are expected to fail.
+    g.errors.splice(before);
     await page.goto(url);
     await page.reload();
     await expect(page.locator(".chips")).toContainText("revision 2");

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, ApiError, type ApiErrorBody, type Mode } from "../api";
 import { ErrorBox } from "../components/bits";
+import { TableCheck } from "../components/TableCheck";
 import { DECISION_LABEL, modeText } from "../format";
 import { go } from "../router";
 
@@ -40,6 +41,14 @@ export function ImportPage() {
     <div className="page">
       <h1>Review my own case</h1>
       <p className="lede">Bring aggregate counts only: no individual records. Files stay on this computer and are validated against the same contract the server uses.</p>
+      <section className="check-own" aria-labelledby="quick-h">
+        <div>
+          <h2 id="quick-h">Quick check: one table</h2>
+          <p className="small">Type the counts, tick the ones you would hide, and see which a reader could still work out. Use the advanced options below when earlier releases already exist or totals cover only some groups.</p>
+        </div>
+        <TableCheck compact />
+      </section>
+      <h2 className="section-title">Advanced: earlier releases, partial totals, JSON</h2>
       <div className="import-grid">
         <section aria-labelledby="imp-file">
           <h2 id="imp-file">Import a JSON case</h2>
@@ -54,17 +63,18 @@ export function ImportPage() {
         <section aria-labelledby="imp-form">
           <h2 id="imp-form">Or build one with the form</h2>
           <div className="form-grid">
-            <label>Scope ID<input value={form.scope} onChange={(e) => setForm({ ...form, scope: e.target.value })} /></label>
+            <label>Table name (no spaces)<input value={form.scope} onChange={(e) => setForm({ ...form, scope: e.target.value })} /></label>
             <label>Unit<input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} /></label>
-            <label className="wide">Ordered bins (comma separated)<input value={form.bins} onChange={(e) => setForm({ ...form, bins: e.target.value })} /></label>
-            <label>Protected bin<select value={form.target} onChange={(e) => setForm({ ...form, target: Number(e.target.value) })}>{bins.map((b, i) => <option key={i} value={i}>{b}</option>)}</select></label>
-            <label>Minimum possible values<input type="number" min={2} max={100} value={form.floor} onChange={(e) => setForm({ ...form, floor: Number(e.target.value) })} /></label>
-            <fieldset className="wide"><legend>Allowed publication modes</legend>
+            <label className="wide">Groups, in order (comma separated)<input value={form.bins} onChange={(e) => setForm({ ...form, bins: e.target.value })} /></label>
+            <label>Count to protect<select value={form.target} onChange={(e) => setForm({ ...form, target: Number(e.target.value) })}>{bins.map((b, i) => <option key={i} value={i}>{b}</option>)}</select></label>
+            <label>Rule: keep at least this many possible values<input type="number" min={2} max={100} value={form.floor} onChange={(e) => setForm({ ...form, floor: Number(e.target.value) })} /></label>
+            <fieldset className="wide"><legend>Allowed ways to publish</legend>
               {(["exact", "nearest5", "nearest10"] as Mode[]).map((m) => <label key={m} className="check"><input type="checkbox" checked={form.modes.includes(m)} onChange={(e) => setForm({ ...form, modes: e.target.checked ? [...form.modes, m] : form.modes.filter((x) => x !== m) })} /> {modeText(m)}</label>)}
             </fieldset>
             <label className="check wide"><input type="checkbox" checked={form.complete} onChange={(e) => setForm({ ...form, complete: e.target.checked })} /> Every earlier publication from this dataset is listed below</label>
           </div>
           <h3>Already published</h3>
+          <p className="small muted">Each row is a number that is already public. "From" and "Through" say which groups it adds up.</p>
           <div className="table-scroll"><table className="dtable">
             <thead><tr><th scope="col">ID</th><th scope="col">From</th><th scope="col">Through</th><th scope="col">Rule</th><th scope="col">Printed value</th><th scope="col"><span className="sr-only">Remove</span></th></tr></thead>
             <tbody>{rows.map((r, i) => (

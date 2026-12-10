@@ -13,10 +13,10 @@ export function countText(r: Range): string {
 }
 export const DECISION_LABEL: Record<string, string> = {
   ELIGIBLE: "Eligible under this demo rule",
-  EXACT: "Hold: determines a single value",
-  ALREADY_EXPOSED: "Already exposed by earlier releases",
-  BASELINE_NARROW: "Hold: already too narrow before this batch",
-  NARROW: "Hold: too few possible values",
+  EXACT: "Hold: a reader can work out the exact value",
+  ALREADY_EXPOSED: "Already revealed by earlier releases",
+  BASELINE_NARROW: "Hold: already too narrow before this release",
+  NARROW: "Hold: a reader can narrow it to too few values",
   UNBOUNDED: "Hold: no upper limit from these reports",
   INCOMPLETE: "Hold: history not declared complete",
   INCONSISTENT_HISTORY: "Contradiction in recorded history",

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { api, ApiError, type CaseState, type Receipt } from "../api";
 import { ProofView } from "../components/ProofView";
 import { Announcer, ErrorBox, TruthLabel } from "../components/bits";
+import { Equation } from "../components/Plain";
+import { TableCheck } from "../components/TableCheck";
 import { n, newRequestId } from "../format";
 import { go, type Route } from "../router";
 
@@ -27,8 +29,11 @@ export function Challenge({ route }: { route: Route }) {
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [announce, setAnnounce] = useState("");
-  const [mine, setMine] = useState({ total: "", first: "" });
   const scene = route.query.get("scene") || "1";
+
+  useEffect(() => {
+    if (route.query.get("to") === "check") setTimeout(() => document.getElementById("check")?.scrollIntoView(), 50);
+  }, [route.query]);
 
   useEffect(() => {
     api.library().then(async (lib) => {
@@ -81,25 +86,6 @@ export function Challenge({ route }: { route: Route }) {
     await api.approve(c.id, { base_revision: r.base_revision, digest: r.fingerprint, engine_version: r.engine, request_id: newRequestId(), draft: c.drafts.second_reviewer });
     return c.id;
   }
-  // A two-bin case built from numbers the visitor types, so the result cannot have been prepared in advance.
-  async function tryMine() {
-    const total = Number(mine.total), first = Number(mine.first);
-    if (!Number.isInteger(total) || !Number.isInteger(first) || total < 0 || first < 0 || first > total) {
-      setErr("Enter two whole numbers with the first part no larger than the total."); return;
-    }
-    setBusy("mine"); setErr(null);
-    const doc = {
-      version: 1, title: `Your numbers: total ${total}, first part ${first}`,
-      scope: { id: "your-numbers", snapshot: "X01", universe: "all", measure: "count", unit: "items", bins: ["First", "Second"] },
-      revision: 1, history_complete: true,
-      policy: { id: "demo-v1", min_values: 6, allowed_modes: ["exact", "nearest5", "nearest10"] },
-      targets: [{ id: "Second", left: 1, right: 2 }],
-      history: [{ id: "TOTAL", scope: "your-numbers", left: 0, right: 2, mode: "exact", display: total }],
-      draft: [{ id: "FIRST", scope: "your-numbers", left: 0, right: 1, mode: "exact", exact_value: first }],
-    };
-    try { const c = await api.createCase(JSON.stringify(doc)); go(`/case/${c.id}`); }
-    catch (e) { setErr(e instanceof ApiError ? e.body.message : String(e)); setBusy(""); }
-  }
   async function resetDemo() {
     setBusy("reset");
     try {
@@ -135,8 +121,27 @@ export function Challenge({ route }: { route: Route }) {
       <Announcer message={announce} />
       <header className="hero-band">
         <p className="kicker">When numbers reveal more than they should</p>
-        <h1>Two official totals. One row the solver is not given.</h1>
+        <h1>Hiding a small number doesn't hide it.</h1>
+        <p className="lede">If the total is published, anyone can subtract. Tallytale checks a table before it goes out, against everything already published, and shows exactly what a reader could work out, with a proof you can check by hand.</p>
+        <div className="hero-example" aria-label="Example: total 82 minus Grade 3 (41) minus Grade 5 (38) equals the hidden Grade 4 count, 3">
+          <span className="hx"><b>82</b><small>Total</small></span><span className="hx-op">−</span>
+          <span className="hx"><b>41</b><small>Grade 3</small></span><span className="hx-op">−</span>
+          <span className="hx"><b>38</b><small>Grade 5</small></span><span className="hx-op">=</span>
+          <span className="hx hx-hidden"><b>3</b><small>Grade 4 (hidden)</small></span>
+        </div>
+        <div className="row gap wrap hero-actions">
+          <a className="btn primary" href="#check" onClick={(e) => { e.preventDefault(); document.getElementById("check")?.scrollIntoView({ behavior: "smooth" }); }}>Check your own table</a>
+          <a className="btn ghost" href="#census" onClick={(e) => { e.preventDefault(); document.getElementById("census")?.scrollIntoView({ behavior: "smooth" }); }}>See it on real Census data</a>
+        </div>
       </header>
+      <section className="check-own" id="check" aria-labelledby="check-h">
+        <div>
+          <h2 id="check-h">Check your own table</h2>
+          <p className="small">Type the counts you plan to publish and tick the ones you would hide (for example, anything under 10). Tallytale checks every hidden count against everything that stays visible and tells you which ones a reader could still work out. Only counts, never individual records. Nothing leaves this computer.</p>
+        </div>
+        <TableCheck />
+      </section>
+      <h2 className="section-title" id="census">Real data: two official totals, one known answer</h2>
       <div className="three">
         <section aria-labelledby="k1">
           <h2 id="k1">What a reader knows</h2>
@@ -150,7 +155,7 @@ export function Challenge({ route }: { route: Route }) {
         <section aria-labelledby="k2">
           <h2 id="k2">What the solver is not given</h2>
           <p>Puerto Rico's own row (cell B57). It sits in the same public spreadsheet, so this is a drill with a known answer, not a discovery. The solver gets only B56 and B58; a separate checker opens B57 after solving.</p>
-          <p className="muted small">Not a privacy incident: the Census Bureau publishes this value and does not endorse this app. To test numbers nobody prepared, use the box below.</p>
+          <p className="muted small">Not a privacy incident: the Census Bureau publishes this value and does not endorse this app. To test numbers nobody prepared, use "Check your own table" above.</p>
           <TruthLabel text="Simulated review" />
         </section>
         <section aria-labelledby="k3">
@@ -158,19 +163,10 @@ export function Challenge({ route }: { route: Route }) {
           <p>Run the proof. The answer comes from rows stored in a Relate graph file and a signed shortest-path calculation. Then reveal the official row and compare.</p>
           <div className="row gap wrap">
             <button className="btn primary" onClick={runProof} disabled={!cs || !!busy}>{busy === "proof" ? "Querying the graph…" : "Run the proof"}</button>
-            <button className="btn ghost" onClick={() => go("/import")}>Review my own case</button>
+            <button className="btn ghost" onClick={() => go("/import")}>Advanced import</button>
           </div>
         </section>
       </div>
-      <section className="try-mine" aria-labelledby="mine-h">
-        <h2 id="mine-h">Try numbers nobody prepared</h2>
-        <p className="small">A total over two parts is already published. You are about to publish the first part. Type any values; Tallytale builds a fresh case, stores it in its own Relate file, and shows what a reader could then work out about the second part, with the proof.</p>
-        <div className="row gap wrap">
-          <label>Published total<input type="number" min={0} className="num-input" value={mine.total} onChange={(e) => setMine({ ...mine, total: e.target.value })} /></label>
-          <label>First part, about to be published<input type="number" min={0} className="num-input" value={mine.first} onChange={(e) => setMine({ ...mine, first: e.target.value })} /></label>
-          <button className="btn" onClick={tryMine} disabled={!!busy || mine.total === "" || mine.first === ""}>{busy === "mine" ? "Building the case…" : "Check my numbers"}</button>
-        </div>
-      </section>
       {err && <ErrorBox title="Something went wrong" message={err} action={<button className="btn ghost small" onClick={() => location.reload()}>Reload</button>} />}
       {t && cs && (
         <section className="challenge-result" aria-live="polite">
@@ -191,6 +187,7 @@ export function Challenge({ route }: { route: Route }) {
               )}
             </div>
           </div>
+          {t.upper_terms && t.proposed.upper !== null && <Equation terms={t.upper_terms} bound={t.proposed.upper} exact={t.proposed.state === "exact"} />}
           {t.upper_terms && <ProofView bins={cs.scope.bins} terms={t.upper_terms} which="upper" target={t} bound={t.proposed.upper as number} selected={null} onSelect={() => {}} animate />}
           {bench && (
             <div className="controls">

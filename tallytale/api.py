@@ -23,6 +23,7 @@ from .validate import MAX_BYTES, ValidationFailure, parse_json_bytes
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "web" / "dist"
+LANDING = ROOT / "landing" / "dist"
 
 
 def _err(status: int, code: str, message: str, **extra) -> JSONResponse:
@@ -213,6 +214,8 @@ def create_app(workspace_dir: Path | None = None, *, seed: bool = True, fault=No
                 return out
         return await call(go)
 
+    if LANDING.exists():
+        app.mount("/landing", StaticFiles(directory=LANDING, html=True), name="landing")
     if DIST.exists():
         app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
 

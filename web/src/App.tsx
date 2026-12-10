@@ -48,6 +48,7 @@ export function App() {
               const on = head === n.match || (n.match === "cases" && head === "case");
               return <li key={n.to}><a href={`#${n.to}`} aria-current={on ? "page" : undefined} className={on ? "on" : ""}>{n.label}</a></li>;
             })}
+            <li><a href="/landing/" className="nav-out">About Tallytale</a></li>
           </ul>
         </nav>
         <span className="topbar-note">Local only · Relate embedded</span>
@@ -55,7 +56,7 @@ export function App() {
       <main id="main" ref={main} tabIndex={-1}>{page}</main>
       <footer className="foot">
         <div className="foot-fine">
-        <span>Tallytale is a review aid. "Eligible" means eligible under this demo rule, not a guarantee.</span>
+        <span>Tallytale is a review aid. "Eligible" means eligible under this demo rule, not a guarantee. <a href="/landing/">What Tallytale is and who it is for</a></span>
         <span>Data: U.S. Census Bureau 2020 Table 2; Eclipse Predictions by Fred Espenak (NASA's GSFC). No endorsement implied.</span>
         </div>
       </footer>

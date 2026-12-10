@@ -20,6 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
+LANDING = ROOT / "landing"
 VENV = ROOT / ".venv"
 WIN = os.name == "nt"
 PY = VENV / ("Scripts/python.exe" if WIN else "bin/python")
@@ -53,24 +54,29 @@ def bootstrap(args):
     else:
         run([PY, "-m", "pip", "install", "--require-hashes", "-r", "requirements.lock"])
     run([NPM, "ci", "--no-audit", "--no-fund"], cwd=WEB)
+    run([NPM, "ci", "--no-audit", "--no-fund"], cwd=LANDING)
     if "--no-browser" not in args:
         run([NPX, "playwright", "install", "chromium"], cwd=WEB)
     build_ui(force=True)
     print("\nBootstrap complete. Next: python tasks.py start")
 
 
-def ui_stale() -> bool:
-    dist = WEB / "dist" / "index.html"
+def ui_stale(folder: Path = WEB) -> bool:
+    dist = folder / "dist" / "index.html"
     if not dist.exists():
         return True
     built = dist.stat().st_mtime
-    sources = [p for p in (WEB / "src").rglob("*") if p.is_file()] + [WEB / "index.html", WEB / "package-lock.json"]
+    sources = [p for p in (folder / "src").rglob("*") if p.is_file()] + [folder / "index.html", folder / "package-lock.json"]
     return any(p.stat().st_mtime > built for p in sources)
 
 
 def build_ui(force=False):
-    if force or ui_stale():
+    if force or ui_stale(WEB):
         run([NPM, "run", "build"], cwd=WEB)
+    if force or ui_stale(LANDING):
+        if not (LANDING / "node_modules").exists():
+            run([NPM, "ci", "--no-audit", "--no-fund"], cwd=LANDING)
+        run([NPM, "run", "build"], cwd=LANDING)
 
 
 def start(args):

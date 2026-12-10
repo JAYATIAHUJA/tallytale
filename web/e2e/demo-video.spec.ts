@@ -21,29 +21,14 @@ test("demo capture", async ({ browser }) => {
   await page.evaluate(() => window.scrollTo(0, 0));
   await pause(4000);
 
-  // 0:08 numbers nobody prepared
-  const total = page.getByLabel("Published total");
-  await total.scrollIntoViewIfNeeded();
-  await total.pressSequentially("8413", { delay: 180 });
-  await page.getByLabel("First part, about to be published").pressSequentially("2977", { delay: 180 });
-  await pause(1200);
-  await page.getByRole("button", { name: "Check my numbers" }).click();
-  await expect(page).toHaveURL(/#\/case\/your-numbers-/);
-  await pause(1500);
-
-  // 0:16 fresh case: forced to exactly 5,436
-  await page.getByRole("button", { name: "Run the proof" }).click();
-  await expect(result).toHaveText("5,436");
-  await expect(decision).toHaveText("Hold: determines a single value");
-  await pause(3500);
-  await page.locator(".inspector").scrollIntoViewIfNeeded();
-  await pause(3000);
-
-  // 0:26 round the first part to the nearest 10
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.getByLabel("Row FIRST publication mode").selectOption("nearest10");
-  await expect(decision).toHaveText("Eligible under this demo rule");
-  await pause(3500);
+  // 0:08 your own table: the hidden Grade 4 count
+  await page.locator("#check").scrollIntoViewIfNeeded();
+  await pause(2500);
+  await page.getByRole("button", { name: "Check what a reader could work out" }).click();
+  await expect(page).toHaveURL(/#\/case\/my-table-/);
+  await expect(result).toHaveText("3");
+  await expect(decision).toHaveText("Hold: a reader can work out the exact value");
+  await pause(5000);
 
   // 0:34 Census known-answer drill
   await page.goto("/");
