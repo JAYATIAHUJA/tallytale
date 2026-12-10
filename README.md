@@ -20,7 +20,7 @@ A **48-window regression check** derives the middle state of every run of three 
 
 ## Quick start
 
-Requirements: Python 3.12, Node 22 (tested on 22.18), and internet access once for installing dependencies.
+Requirements: Python 3.12, Node 22, 24 or 26, and internet access once for installing dependencies. Tested on Windows 11 (Node 22.18) and macOS on Apple silicon (Node 22.23, 24.23 and 26.14).
 
 ```bash
 python tasks.py bootstrap   # .venv from requirements.lock (hash-checked), npm ci, Playwright Chromium, UI build

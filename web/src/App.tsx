@@ -41,7 +41,7 @@ export function App() {
     <>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to content</a>
       <header className="topbar">
-        <a href="#/" className="brand" aria-label="Tallytale home"><Wordmark size={22} /></a>
+        <a href="#/" className="brand" aria-label="Tallytale home"><Wordmark size={30} /></a>
         <nav aria-label="Main">
           <ul>
             {NAV.map((n) => {
@@ -54,8 +54,10 @@ export function App() {
       </header>
       <main id="main" ref={main} tabIndex={-1}>{page}</main>
       <footer className="foot">
+        <div className="foot-fine">
         <span>Tallytale is a review aid. "Eligible" means eligible under this demo rule, not a guarantee.</span>
         <span>Data: U.S. Census Bureau 2020 Table 2; Eclipse Predictions by Fred Espenak (NASA's GSFC). No endorsement implied.</span>
+        </div>
       </footer>
     </>
   );

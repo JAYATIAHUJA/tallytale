@@ -12,23 +12,23 @@
   },
   "measured": "HTTP round trip per POST /v1/cases/{id}/preview from a fresh service process (graph read in Relate + solve + independent verify + receipt)",
   "all_ms": {
-    "median": 94.3,
-    "p95": 117.2,
-    "max": 142.0,
-    "min": 63.5
+    "median": 46.6,
+    "p95": 53.7,
+    "max": 56.8,
+    "min": 44.3
   },
-  "cold_first_ms": 68.7,
+  "cold_first_ms": 46.8,
   "warm_ms": {
-    "median": 94.3,
-    "p95": 117.2,
-    "max": 142.0
+    "median": 46.6,
+    "p95": 53.7,
+    "max": 56.8
   },
   "server_reported_median_ms": {
-    "graph_read": 15.0,
-    "solve": 61.0
+    "graph_read": 6.4,
+    "solve": 30.9
   },
-  "service_startup_s": 1.75,
-  "fixture_import_ms": 72.8,
+  "service_startup_s": 0.37,
+  "fixture_import_ms": 41.1,
   "decisions": {
     "ELIGIBLE": 79,
     "NARROW": 19,
@@ -39,16 +39,16 @@
     "p95_ms_lt": 1000
   },
   "environment": {
-    "os": "Windows-11-10.0.26300-SP0",
-    "machine": "AMD64",
-    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
-    "cpu_count": 16,
-    "python": "3.12.13",
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 10,
+    "python": "3.12.15",
     "relate_db": "1.6.0",
     "fastapi": "0.166.0",
     "uvicorn": "0.56.0",
     "httpx": "0.29.0"
   },
-  "run_at": "2026-12-09T18:46:20Z",
+  "run_at": "2026-12-10T16:57:28Z",
   "pass": true
 }

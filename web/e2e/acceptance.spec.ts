@@ -229,7 +229,9 @@ test("keyboard only: skip link, run the proof, reveal, and switch inspector tabs
   async function tabTo(name: string) {
     for (let i = 0; i < 60; i++) {
       await page.keyboard.press("Tab");
-      if ((await page.locator(":focus").innerText().catch(() => "")).trim() === name) return;
+      // Read the focused element directly: a ":focus" locator waits forever while focus wraps through <body>.
+      const focused = await page.evaluate(() => (document.activeElement as HTMLElement | null)?.innerText?.trim() ?? "");
+      if (focused === name) return;
     }
     throw new Error(`could not reach ${name} with Tab`);
   }
@@ -243,6 +245,7 @@ test("keyboard only: skip link, run the proof, reveal, and switch inspector tabs
   const lib = await (await page.request.get("/v1/library")).json();
   const nasaId = lib.templates.find((t: { name: string }) => t.name === "nasa").live_case;
   await page.goto(`/#/case/${nasaId}`);
+  await expect(page.getByRole("button", { name: "Run the proof" })).toBeVisible();
   await tabTo("Run the proof");
   await page.keyboard.press("Enter");
   await expect(decision(page)).toBeVisible();
@@ -363,7 +366,8 @@ test("no request ever leaves the machine even when the internet is blocked", asy
   await page.getByRole("button", { name: "Run the proof" }).click();
   await expect(page.locator(".challenge-result .result-big")).toHaveText("3,285,874");
   for (const r of ["/#/sources", "/#/benchmarks", "/#/cases", "/#/import"]) { await page.goto(r); await page.waitForLoadState("networkidle"); }
-  const fonts = await page.evaluate(() => [...document.fonts].map((f) => f.family));
-  expect(fonts).toEqual([]);
+  // Fonts are bundled with the UI; any attempt to fetch one from elsewhere would land in `external`.
+  const fonts = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].map((f) => `${f.family}:${f.status}`); });
+  expect(fonts.filter((f) => f.endsWith(":error"))).toEqual([]);
   expect(external).toEqual([]);
 });

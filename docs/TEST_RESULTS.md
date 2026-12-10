@@ -65,6 +65,6 @@ Windows 11 (10.0.26300), Intel64 Family 6 Model 183 (16 logical CPUs), 16 GB RAM
 ## Not covered
 
 - Only Chromium was tested; Firefox and WebKit were not run.
-- Only Windows was tested. `tasks.py` handles POSIX paths but has not been run on macOS or Linux.
+- Windows 11 and macOS on Apple silicon were tested; Linux was not.
 - Screen readers were not tested with real assistive technology; coverage is keyboard operation, ARIA roles and live regions.
 - No narrated demo video has been recorded (see [DEMO_SCRIPT.md](DEMO_SCRIPT.md)).

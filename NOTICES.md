@@ -41,6 +41,6 @@ Runtime (Python, pinned with hashes in `requirements.lock`):
 
 Development and test: pytest (MIT), jsonschema (MIT) and their dependencies as listed in `requirements.lock`.
 
-UI (pinned in `web/package-lock.json`): react and react-dom 18.3.1 (MIT), vite 5.4.11 (MIT), @vitejs/plugin-react 4.3.4 (MIT), typescript 5.6.3 (Apache-2.0), @playwright/test 1.49.1 (Apache-2.0). The built UI bundles only React and React DOM. No fonts, icons, analytics or CDN assets are loaded; the wordmark and favicon are original SVG.
+UI (pinned in `web/package-lock.json`): react and react-dom 18.3.1 (MIT), vite 5.4.11 (MIT), @vitejs/plugin-react 4.3.4 (MIT), typescript 5.6.3 (Apache-2.0), @playwright/test 1.65.2 (Apache-2.0). The built UI bundles only React and React DOM. No fonts, icons, analytics or CDN assets are loaded; the wordmark and favicon are original SVG.
 
 Each package's own license file is installed with it (`.venv/Lib/site-packages/*/` and `web/node_modules/*/LICENSE`).

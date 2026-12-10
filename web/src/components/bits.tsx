@@ -3,16 +3,17 @@ import { useEffect, useRef, type ReactNode } from "react";
 export function Wordmark({ size = 28 }: { size?: number }) {
   return (
     <span className="wordmark" aria-label="Tallytale">
-      <svg width={size * 1.3} height={size} viewBox="0 0 36 28" aria-hidden="true">
-        <rect x="1" y="4" width="22" height="8" rx="2" fill="#06665E" />
-        <rect x="12" y="15" width="22" height="8" rx="2" fill="#142B39" />
-        <rect x="12" y="15" width="11" height="8" rx="2" fill="#F4A66D" />
+      <svg className="wordmark-logo" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#FF9FCB" />
+        <g fill="none" stroke="#14121A" strokeWidth="2.6" strokeLinecap="round">
+          <path d="M9 8v16M14 8v16M19 8v16M24 8v16" />
+          <path d="M6 21 27 11" />
+        </g>
       </svg>
-      <span className="wordmark-text">Tallytale</span>
+      <span className="wordmark-text">tallytale</span>
     </span>
   );
 }
-
 const LABEL_CLASS: Record<string, string> = {
   "Official observation": "lbl-official",
   "Calculated from official observations": "lbl-calc",

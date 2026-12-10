@@ -119,11 +119,13 @@ export function Challenge({ route }: { route: Route }) {
     const s = SCENES.find((x) => x.k === scene)!;
     return (
       <div className="page challenge">
-        <p className="kicker">Guided demo · scene {s.k} of 4</p>
-        <h1>{s.title}</h1>
-        <p className="lede">{s.text}</p>
-        <div className="row gap"><button className="btn primary" onClick={() => openScene(s)} disabled={!!busy}>{busy ? "Preparing a fresh case…" : `Start scene ${s.k}`}</button>
-          <button className="btn ghost" onClick={() => go("/")}>Back to scene 1</button></div>
+        <header className="hero-band">
+          <p className="kicker">Guided demo · scene {s.k} of 4</p>
+          <h1>{s.title}</h1>
+          <p className="lede">{s.text}</p>
+          <div className="row gap wrap"><button className="btn primary" onClick={() => openScene(s)} disabled={!!busy}>{busy ? "Preparing a fresh case…" : `Start scene ${s.k}`}</button>
+            <button className="btn ghost" onClick={() => go("/")}>Back to scene 1</button></div>
+        </header>
         {err && <ErrorBox title="Could not start" message={err} />}
       </div>
     );
@@ -131,8 +133,10 @@ export function Challenge({ route }: { route: Route }) {
   return (
     <div className="page challenge">
       <Announcer message={announce} />
-      <p className="kicker">When numbers reveal more than they should</p>
-      <h1>Two official totals. One row the solver is not given.</h1>
+      <header className="hero-band">
+        <p className="kicker">When numbers reveal more than they should</p>
+        <h1>Two official totals. One row the solver is not given.</h1>
+      </header>
       <div className="three">
         <section aria-labelledby="k1">
           <h2 id="k1">What a reader knows</h2>

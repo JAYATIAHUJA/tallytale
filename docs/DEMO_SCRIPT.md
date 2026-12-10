@@ -1,6 +1,6 @@
 # Demo script and shot list (target 1:55)
 
-Status: **narrated video not yet recorded.** A real silent screen capture of this flow (71 s, 1366×768, recorded from the running app by Playwright on 2026-12-09) is in [demo-capture-silent.webm](demo-capture-silent.webm). It has no narration or captions and follows the earlier script order (Census first); a narrated video under two minutes still has to be recorded and uploaded by the entrant. The script below opens on numbers typed live, so viewers see a case that could not have been prepared.
+Status: **narrated video not yet recorded.** A real silent screen capture of this flow (67 s, 1366×768, recorded from the running app by Playwright on 2026-12-10) is in [demo-capture-silent.webm](demo-capture-silent.webm). It follows the order below, from the typed numbers (8,413 and 2,977) to the NASA proof, and has no narration or captions; a narrated video under two minutes still has to be recorded and uploaded by the entrant. The script below opens on numbers typed live, so viewers see a case that could not have been prepared.
 
 Setup: `python tasks.py start`, browser at http://127.0.0.1:8765 at 1366×768 or larger, press "Reset demo" on the Challenge page first.
 
