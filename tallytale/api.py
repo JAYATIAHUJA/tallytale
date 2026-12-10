@@ -15,6 +15,7 @@ from starlette.concurrency import run_in_threadpool
 
 from . import ENGINE_VERSION
 from . import benchmark as bm
+from . import crosstab
 from . import templates as tpl
 from .graphstore import GraphError, Unavailable
 from .service import Conflict, NotFound, Workspace
@@ -100,6 +101,11 @@ def create_app(workspace_dir: Path | None = None, *, seed: bool = True, fault=No
 
     def call(fn, *a):
         return run_in_threadpool(fn, *a)
+
+    @app.post("/v1/tables/check")
+    async def table_check(request: Request):
+        doc = await body(request)
+        return await call(crosstab.run_check, wdir, doc)
 
     @app.get("/v1/health")
     async def health():

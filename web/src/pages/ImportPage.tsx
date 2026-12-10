@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api, ApiError, type ApiErrorBody, type Mode } from "../api";
 import { ErrorBox } from "../components/bits";
-import { TableCheck } from "../components/TableCheck";
+import { OwnTable } from "../components/OwnTable";
 import { DECISION_LABEL, modeText } from "../format";
 import { go } from "../router";
 
@@ -46,7 +46,7 @@ export function ImportPage() {
           <h2 id="quick-h">Quick check: one table</h2>
           <p className="small">Type the counts, tick the ones you would hide, and see which a reader could still work out. Use the advanced options below when earlier releases already exist or totals cover only some groups.</p>
         </div>
-        <TableCheck compact />
+        <OwnTable compact />
       </section>
       <h2 className="section-title">Advanced: earlier releases, partial totals, JSON</h2>
       <div className="import-grid">

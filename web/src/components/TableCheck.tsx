@@ -49,9 +49,34 @@ export function TableCheck({ compact = false }: { compact?: boolean }) {
   const [floor, setFloor] = useState(6);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [tip, setTip] = useState<string | null>(null);
   const set = (i: number, c: Partial<Cell>) => setCells(cells.map((x, k) => (k === i ? { ...x, ...c } : x)));
   const hidden = cells.filter((c) => c.hide).length;
   const total = cells.reduce((a, c) => a + (Number(c.count) || 0), 0);
+
+  // With one published total, each hidden count can be anything from 0 to the sum of the hidden
+  // counts, so the fix is to hide more small counts until that sum leaves enough possible values.
+  function suggestMore() {
+    setErr(null);
+    if (!withTotal) return setTip("The total is not published, so the hidden counts have no upper limit from this table. Nothing more to hide.");
+    if (cells.some((c) => !Number.isInteger(Number(c.count)) || Number(c.count) < 0)) return setErr("Every count must be a whole number of zero or more.");
+    const next = cells.map((c) => ({ ...c }));
+    const sum = () => next.reduce((a, c) => a + (c.hide ? Number(c.count) : 0), 0);
+    const count = () => next.filter((c) => c.hide).length;
+    if (!count()) return setTip("Tick at least one count to hide first.");
+    const added: string[] = [];
+    const order = next.map((_, i) => i).filter((i) => !next[i].hide).sort((a, b) => Number(next[a].count) - Number(next[b].count));
+    for (const i of order) {
+      if (count() >= 2 && sum() + 1 >= floor) break;
+      next[i].hide = true;
+      added.push(`${next[i].name} (${next[i].count})`);
+    }
+    const ok = count() >= 2 && sum() + 1 >= floor && count() < next.length;
+    if (!added.length) return setTip(`Nothing more to hide: each hidden count already has ${sum() + 1} possible values (0 to ${sum()}).`);
+    if (!ok) return setTip("Even hiding every count would not meet the rule while the total is published. Consider not publishing the total.");
+    setCells(next);
+    setTip(`Also hide ${added.join(", ")}. Then each hidden count could be anything from 0 to ${sum()}: ${sum() + 1} possible values, so a reader cannot work any of them out.`);
+  }
 
   async function check() {
     setErr(null);
@@ -94,7 +119,9 @@ export function TableCheck({ compact = false }: { compact?: boolean }) {
         <button className="btn ghost small" onClick={() => setCells([...cells, { name: `Group ${cells.length + 1}`, count: "0", hide: false }])}>Add a group</button>
         <span className="small">Hide every count under <input aria-label="Hide counts under" type="number" min={1} className="num-input tiny" value={under} onChange={(e) => setUnder(Number(e.target.value))} /></span>
         <button className="btn ghost small" onClick={() => setCells(cells.map((c) => ({ ...c, hide: Number(c.count) < under })))}>Apply</button>
+        <button className="btn ghost small" onClick={suggestMore}>Suggest what else to hide</button>
       </div>
+      {tip && <p className="small tc-tip" role="status">{tip}</p>}
       <details className="small tc-rule">
         <summary>Rule used: a hidden count must keep at least {floor} possible values</summary>
         <label>Minimum possible values <input type="number" min={2} max={100} className="num-input tiny" value={floor} onChange={(e) => setFloor(Number(e.target.value))} /></label>

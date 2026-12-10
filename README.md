@@ -14,7 +14,11 @@ Health departments, school districts and anyone who hides small counts ("never s
 
 **Check your own table:** the first screen of the app has a table where you type counts and tick the ones you would hide. Tallytale checks every hidden count against everything still visible and shows, for each one, how many values a reader cannot rule out (one dot per value) and, when a count is revealed, the one line of arithmetic a reader would use. The landing page is served at http://127.0.0.1:8765/landing/ and links to the app; the app links back under "About Tallytale".
 
-Scope today: one row of groups with totals over consecutive groups. Two-way tables (age × county) and suggesting which extra cells to hide are not supported yet.
+**Two-way tables (rows × columns).** Switch "Check your own table" to "Two-way table" for tables such as area × age where every row total and column total is published. Tallytale works out the exact range a reader can infer for each hidden cell (as a max-flow problem; the bounds are tested against brute-force enumeration on 300 random tables), outlines the loop of hidden cells that keeps a range open, and shows the row or column subtraction when a cell is revealed. Each check is stored in its own Relate file (`workspace/tables/table-<id>.rl`): rows and columns are nodes, shown cells are `SHOWN` relationships with their values, hidden cells are `HIDDEN` relationships with no value, and the solver reads them back with Cypher. Hidden values are never written to the file.
+
+**Suggesting what else to hide.** When a hidden count can still be worked out, Tallytale suggests extra cells to hide (in two-way tables, cells in the same rows and columns, smallest values first, rechecked until every hidden count meets the rule) and applies the suggestion with one click. This is a greedy suggestion, not a guaranteed minimum.
+
+Scope: two-way tables up to 12 × 12 with up to 60 hidden cells, totals published for every row and column. Three-way tables, partial totals and links between several tables are not supported.
 
 ## What it shows in two minutes
 

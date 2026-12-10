@@ -231,6 +231,23 @@ test("import unseen JSON: total 11 with first 5 forces 6; rounding modes; a rand
   await expect(page).toHaveURL(/#\/import/);
 });
 
+test("check your own table: one-row suggestion and a two-way table with loops and suggested extra cells", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Suggest what else to hide" }).click();
+  await expect(page.locator(".tablecheck")).toContainText("Also hide Grade 5 (38)");
+  await expect(page.getByLabel("Hide group 3 count")).toBeChecked();
+
+  await page.getByRole("button", { name: "Two-way table (rows × columns)" }).click();
+  await page.getByRole("button", { name: "Check this table", exact: true }).click();
+  const big = page.locator(".tw-result .big-decision");
+  await expect(big).toContainText("Hold:");
+  await expect(page.locator(".tw-detail")).toContainText("Revealed exactly");
+  await expect(page.locator(".tw-suggest")).toContainText("also hide 3 more cells");
+  await page.getByRole("button", { name: "Apply suggestion and recheck" }).click();
+  await expect(big).toHaveText("Eligible under this demo rule");
+  await expect(page.locator(".tw-detail")).toContainText("loop of");
+  await expect(page.locator(".tw-result")).toContainText("table-");
+});
 test("keyboard only: skip link, run the proof, reveal, and switch inspector tabs with arrow keys", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");

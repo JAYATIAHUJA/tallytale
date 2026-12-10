@@ -3,7 +3,7 @@ import { api, ApiError, type CaseState, type Receipt } from "../api";
 import { ProofView } from "../components/ProofView";
 import { Announcer, ErrorBox, TruthLabel } from "../components/bits";
 import { Equation } from "../components/Plain";
-import { TableCheck } from "../components/TableCheck";
+import { OwnTable } from "../components/OwnTable";
 import { n, newRequestId } from "../format";
 import { go, type Route } from "../router";
 
@@ -137,9 +137,9 @@ export function Challenge({ route }: { route: Route }) {
       <section className="check-own" id="check" aria-labelledby="check-h">
         <div>
           <h2 id="check-h">Check your own table</h2>
-          <p className="small">Type the counts you plan to publish and tick the ones you would hide (for example, anything under 10). Tallytale checks every hidden count against everything that stays visible and tells you which ones a reader could still work out. Only counts, never individual records. Nothing leaves this computer.</p>
+          <p className="small">Type the counts you plan to publish and tick the ones you would hide (for example, anything under 10). Tallytale checks every hidden count against everything that stays visible, tells you which ones a reader could still work out, and suggests what else to hide. Works for one row of groups or a two-way table (for example area × age). Only counts, never individual records. Nothing leaves this computer.</p>
         </div>
-        <TableCheck />
+        <OwnTable />
       </section>
       <h2 className="section-title" id="census">Real data: two official totals, one known answer</h2>
       <div className="three">
