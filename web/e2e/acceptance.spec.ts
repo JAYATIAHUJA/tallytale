@@ -248,6 +248,27 @@ test("check your own table: one-row suggestion and a two-way table with loops an
   await expect(page.locator(".tw-detail")).toContainText("loop of");
   await expect(page.locator(".tw-result")).toContainText("table-");
 });
+test("survey guard: Paris is shown, Paris minus newcomers is blocked with the subtraction that names Marie", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "See the survey guard" }).click();
+  await expect(page).toHaveURL(/#\/guard/);
+  await page.getByRole("button", { name: "Reset the ledger" }).click();
+  await page.getByLabel("Office").selectOption("Paris");
+  await page.getByRole("button", { name: "Show results" }).click();
+  const res = page.locator(".guard-result");
+  await expect(res).toContainText("Average");
+  await expect(res).toContainText("12 people");
+  await page.getByLabel("Tenure").selectOption("1 year or more");
+  await page.getByRole("button", { name: "Show results" }).click();
+  await expect(res).toContainText("Blocked: this would reveal one person's answer");
+  await expect(res).toContainText("Marie");
+  await expect(res).toContainText('A plain "at least 5 people" check would have shown this');
+  await expect(res).not.toContainText("Average");
+  await expect(page.locator(".guard-log li")).toHaveCount(2);
+  await page.getByRole("button", { name: "Try the Marie attack" }).click();
+  await expect(res).toContainText("Marie");
+  await expect(page.locator(".guard-log li")).toHaveCount(2);
+});
 test("keyboard only: skip link, run the proof, reveal, and switch inspector tabs with arrow keys", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");

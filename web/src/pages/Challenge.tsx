@@ -123,6 +123,7 @@ export function Challenge({ route }: { route: Route }) {
         <p className="kicker">When numbers reveal more than they should</p>
         <h1>Hiding a small number doesn't hide it.</h1>
         <p className="lede">If the total is published, anyone can subtract. Tallytale checks a table before it goes out, against everything already published, and shows exactly what a reader could work out, with a proof you can check by hand.</p>
+        <p className="guard-callout"><strong>Building a dashboard or survey tool?</strong> "Only show groups of 5 or more" can still expose one person through two allowed views. <a href="#/guard">See the survey guard</a></p>
         <div className="hero-example" aria-label="Example: total 82 minus Grade 3 (41) minus Grade 5 (38) equals the hidden Grade 4 count, 3">
           <span className="hx"><b>82</b><small>Total</small></span><span className="hx-op">−</span>
           <span className="hx"><b>41</b><small>Grade 3</small></span><span className="hx-op">−</span>

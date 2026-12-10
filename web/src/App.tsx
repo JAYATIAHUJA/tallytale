@@ -3,6 +3,7 @@ import { Wordmark } from "./components/bits";
 import { useRoute } from "./router";
 import { Benchmarks } from "./pages/Benchmarks";
 import { Challenge } from "./pages/Challenge";
+import { Guard } from "./pages/Guard";
 import { ImportPage } from "./pages/ImportPage";
 import { Library } from "./pages/Library";
 import { Sources } from "./pages/Sources";
@@ -10,6 +11,7 @@ import { Workspace } from "./pages/Workspace";
 
 const NAV = [
   { to: "/", label: "Challenge", match: "" },
+  { to: "/guard", label: "Survey guard", match: "guard" },
   { to: "/cases", label: "Cases", match: "cases" },
   { to: "/import", label: "Import", match: "import" },
   { to: "/benchmarks", label: "Benchmarks", match: "benchmarks" },
@@ -33,6 +35,7 @@ export function App() {
   else if (head === "cases") page = <Library />;
   else if (head === "case" && route.path[1]) page = <Workspace key={route.path[1]} caseId={route.path[1]} route={route} />;
   else if (head === "import") page = <ImportPage />;
+  else if (head === "guard") page = <Guard />;
   else if (head === "benchmarks") page = <Benchmarks />;
   else if (head === "sources") page = <Sources />;
   else page = <div className="page"><h1>Page not found</h1><p><a href="#/">Back to the challenge</a></p></div>;

@@ -16,6 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from . import ENGINE_VERSION
 from . import benchmark as bm
 from . import crosstab
+from . import guard, guard_demo
 from . import templates as tpl
 from .graphstore import GraphError, Unavailable
 from .service import Conflict, NotFound, Workspace
@@ -106,6 +107,33 @@ def create_app(workspace_dir: Path | None = None, *, seed: bool = True, fault=No
     async def table_check(request: Request):
         doc = await body(request)
         return await call(crosstab.run_check, wdir, doc)
+
+    @app.post("/v1/guard/ledgers", status_code=201)
+    async def guard_create(request: Request):
+        doc = await body(request)
+        return await call(guard.create_ledger, wdir, doc)
+
+    @app.get("/v1/guard/ledgers/{lid}")
+    async def guard_get(lid: str):
+        return await call(guard.get_ledger, wdir, lid)
+
+    @app.post("/v1/guard/ledgers/{lid}/check")
+    async def guard_check(lid: str, request: Request):
+        doc = await body(request)
+        return await call(guard.check, wdir, lid, doc)
+
+    @app.get("/v1/guard/demo")
+    async def guard_demo_info():
+        return guard_demo.info()
+
+    @app.post("/v1/guard/demo/reset")
+    async def guard_demo_reset():
+        return await call(guard_demo.reset, wdir)
+
+    @app.post("/v1/guard/demo/ask")
+    async def guard_demo_ask(request: Request):
+        doc = await body(request)
+        return await call(guard_demo.ask, wdir, doc)
 
     @app.get("/v1/health")
     async def health():

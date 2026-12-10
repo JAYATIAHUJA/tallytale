@@ -12,23 +12,23 @@
   },
   "measured": "HTTP round trip per POST /v1/cases/{id}/preview from a fresh service process (graph read in Relate + solve + independent verify + receipt)",
   "all_ms": {
-    "median": 83.2,
-    "p95": 153.6,
-    "max": 189.9,
-    "min": 68.5
+    "median": 70.7,
+    "p95": 106.1,
+    "max": 140.9,
+    "min": 62.9
   },
-  "cold_first_ms": 98.5,
+  "cold_first_ms": 88.4,
   "warm_ms": {
-    "median": 82.7,
-    "p95": 154.4,
-    "max": 189.9
+    "median": 70.6,
+    "p95": 107.0,
+    "max": 140.9
   },
   "server_reported_median_ms": {
-    "graph_read": 13.3,
-    "solve": 50.7
+    "graph_read": 11.6,
+    "solve": 45.1
   },
-  "service_startup_s": 1.79,
-  "fixture_import_ms": 139.8,
+  "service_startup_s": 1.25,
+  "fixture_import_ms": 84.9,
   "decisions": {
     "ELIGIBLE": 79,
     "NARROW": 19,
@@ -49,6 +49,6 @@
     "uvicorn": "0.56.0",
     "httpx": "0.29.0"
   },
-  "run_at": "2026-12-10T18:23:08Z",
+  "run_at": "2026-12-10T18:54:33Z",
   "pass": true
 }

@@ -2,18 +2,18 @@
 
 All numbers below come from runs on the machine described at the end. Nothing here is estimated. Raw logs: `test-results/verify.log`, `test-results/cleanroom-verify.log`, `test-results/cleanroom-bootstrap.log`, `test-results/e2e.json`, `docs/perf-results.json`. Local user paths in the committed logs are replaced with `<repo>` and `<cleanroom>`; nothing else is edited.
 
-## `python tasks.py verify` (project folder, rerun 2026-12-10 after adding two-way tables and suggestions)
+## `python tasks.py verify` (project folder, rerun 2026-12-11 after adding the survey guard)
 
 | Step | Result | Time |
 |---|---|---|
-| pytest: unit, 600-case brute-force oracle, 150 contradiction cases, 300-case two-way brute-force oracle, Relate persistence, API, schema | **1263 passed** | 18.8 s |
+| pytest: unit, 600-case brute-force oracle, 150 contradiction cases, 300-case two-way brute-force oracle, 300-case survey-guard brute-force oracle, Relate persistence, API, schema | **1571 passed** | 22.6 s |
 | Pinned source hashes and cross-check against the supplied extract | all true | 0.6 s |
 | Public-data benchmarks | Census PR match, Pacific match, NASA match (both targets), **48/48 windows in 265.0 ms** (an arithmetic identity, so this is a pipeline regression check) | 1.0 s |
 | UI typecheck (`tsc --noEmit`) and Vite production build | pass | 7.9 s |
-| Playwright 1.65.2 browser acceptance suite (Chromium, internet blocked) | **16 passed** (1 skipped: the optional demo recorder) | 81.1 s |
-| Performance: 100 previews on the 64-bin / 256-row / 16-target fixture | median 83.2 ms, p95 153.6 ms, max 189.9 ms | 12.7 s |
+| Playwright 1.65.2 browser acceptance suite (Chromium, internet blocked) | **17 passed** (1 skipped: the optional demo recorder) | 73.7 s |
+| Performance: 100 previews on the 64-bin / 256-row / 16-target fixture | median 70.7 ms, p95 106.1 ms, max 140.9 ms | 9.7 s |
 
-The previous run (before two-way tables) gave 919 pytest and 15 browser tests, median 89.5 ms, p95 157.1 ms. The clean-room run below predates two-way tables.
+The run before the survey guard gave 1263 pytest and 16 browser tests, median 83.2 ms, p95 153.6 ms. The run before two-way tables gave 919 pytest and 15 browser tests, median 89.5 ms, p95 157.1 ms. The clean-room run below predates two-way tables.
 
 ## Clean-room run
 
@@ -38,6 +38,7 @@ Each test runs against the real production build served by the real service with
 6. 48 windows: Run all → 48/48 and 48 passing tiles; drill-down shows a match; after reload the cached result is labelled with engine version and input digest.
 7. Import of unseen JSON: total 11 with first bin 5 → `EXACT` 6; nearest 5 → 4–8 (held, too few values); nearest 10 → 0–6 (eligible); a random case (total and first value drawn at run time, recorded as a test annotation) gives total − first; the Challenge page's "Check your own table" with its example (41, hidden 3, 38, total published) opens a fresh case that is checked automatically and holds with exactly 3, showing the one-dot "revealed" picture and the equation "82 − 41 − 38 = 3"; hiding Grade 5 as well gives 0–41 for Grade 4, eligible under this demo rule; a structurally broken file lists `/scope` errors; malformed JSON shows an error and stays on Import.
 7b. Check your own table, more: "Suggest what else to hide" on the one-row example suggests Grade 5 (38) and ticks it; the two-way example (clinic visits, area × age) holds with a revealed cell, suggests 3 more cells, and after "Apply suggestion and recheck" is eligible under this demo rule, with a loop of hidden cells explained and the Relate file named.
+7c. Survey guard: from the home page link, reset the ledger, show "Paris" (12 people, average shown), then "Paris, 1 year or more" is blocked naming Marie with the note that a plain 5-person check would have shown it; no average is displayed; "Try the Marie attack" reproduces it with a fresh ledger.
 8. Keyboard only: skip link is the first Tab stop; Run the proof and Reveal by Tab + Enter; inspector tabs move with arrow keys and keep focus; the About drawer opens with Enter and closes with Escape.
 9. Approve on a separate service: record revision 2, download the public file, parse it: exactly `{"scope": "survey-3", "rows": [{"left": 0, "right": 2, "mode": "exact", "display": 19}]}` and no `exact_value`; stop the service, start it again on the same workspace, reload: revision 2 and its history are still there; `POST /reproduce` with the downloaded file returns `reproduced: true`.
 10–14. Layouts 390×844, 768×1024, 1366×768, 1440×900 and 200% zoom (683×384 CSS px at 2× pixels): Challenge (after a proof), a workspace with a proof, Cases, Import, Benchmarks and Sources have no horizontal page overflow; full-page screenshots saved to `docs/screenshots/`.
@@ -51,6 +52,7 @@ Screenshots were inspected by eye. Defects found and fixed during this pass: tab
 
 | Run | Cold first call | Median | p95 | Max | Target |
 |---|---|---|---|---|---|
+| Project folder (2026-12-11, survey guard) | n/a | **70.7 ms** | **106.1 ms** | 140.9 ms | same |
 | Project folder (2026-12-10, two-way tables) | n/a | **83.2 ms** | **153.6 ms** | 189.9 ms | same |
 | Project folder (2026-12-10, earlier) | 137.9 ms | **89.5 ms** | **157.1 ms** | 194.5 ms | median < 250 ms, p95 < 1 s |
 | Project folder (2026-12-10, earlier) | 68.7 ms | 94.3 ms | 117.2 ms | 142.0 ms | same |

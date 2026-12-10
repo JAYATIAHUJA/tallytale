@@ -2,12 +2,27 @@
 
 **When numbers reveal more than they should.**
 
-Tallytale is a local review tool for anyone who publishes aggregate tables. Before a new total goes out, it asks one question: *combined with everything already published, what can a reader now work out about a protected cell?* It answers with an exact range, a signed arithmetic proof a person can check by hand, and full example populations that a separate checker has verified. Every release is recorded in an embedded [Relate](https://pypi.org/project/relate-db/) graph file, so the next review sees the whole history.
+Survey tools, HR dashboards and analytics APIs hide any group smaller than 5 people. Each view passes that check. But a manager can look at "Paris" (12 people), then "Paris, 1 year or more" (11 people), and subtract: the difference is the one person who joined this year. Culture Amp's own support guide [walks through this calculation](https://support.cultureamp.com/hc/en-us/articles/206920633-Confidentiality-protections-in-Reporting-), and employees [say so on Reddit](https://www.reddit.com/r/managers/comments/1piodlc/anonymous_survey/).
+
+Tallytale is a local guard for that gap. It keeps a ledger of every group already shown, in an embedded [Relate](https://pypi.org/project/relate-db/) graph file, and before a new number is served it checks whether adding and subtracting what is already out pins down any group smaller than the minimum. If it does, the view is blocked and the user sees the exact subtraction, for example `"Paris" − "Paris, 1 year or more" = Marie`. The guard never sees the values being averaged, only who is in each group.
+
+The same engine also checks published tables (one row of groups, or two-way tables such as area × age) and keeps a release history for statistics teams; that part is described below.
 
 Built for the Relate by Neo4j Hackathon. Everything runs on your machine. Nothing is uploaded.
 
-![Scene 1: two official totals give Puerto Rico's row, which the solver is not given](docs/screenshots/scene1-challenge.png)
+## Survey guard (start here)
 
+Open http://127.0.0.1:8765/#/guard after `python tasks.py start` and press **Try the Marie attack**. The dashboard (36 invented employees) shows "Paris"; the next view, "Paris, 1 year or more", is blocked, with the subtraction that would reveal Marie and a note that a plain "at least 5 people" check would have shown it.
+
+How it works:
+
+- **Graph:** one Relate file per ledger (`workspace/guard/<id>.rl`). Each shown view is an `(:Answer)` node with `[:INCLUDES]` relationships to `(:Member)` nodes. A blocked view is never written.
+- **Check:** every combination of shown totals is constant on each set of members that belong to exactly the same views, so any group whose total can be worked out is a union of such sets. The guard reads the ledger with Cypher, enumerates unions with fewer than K members, and solves for the add/subtract coefficients by exact rational elimination. The coefficients are the proof shown on screen. It catches chains of three or more views, not only pairs.
+- **Tested:** 300 random cases compared against brute force over every small group, plus Relate round trip, dry run, a stored-relationship edit that changes the decision, API and browser tests.
+- **Use it from your own code:** `POST /v1/guard/ledgers {"id": "hr-survey", "min_group": 5}`, then `POST /v1/guard/ledgers/hr-survey/check {"members": [...ids], "label": "Paris"}` before serving each aggregate; serve it only if `allowed` is true.
+- **Not covered:** free-text comments, response timing, outside knowledge, and values pinned by their limits (an average of exactly 5.0 on a 1–5 scale means everyone answered 5). Up to 500 shown views and 5,000 members per ledger.
+
+![Scene 1: two official totals give Puerto Rico's row, which the solver is not given](docs/screenshots/scene1-challenge.png)
 ## Who it is for
 
 Health departments, school districts and anyone who hides small counts ("never show fewer than 10") but still publishes totals or earlier tables. Hiding a cell does not help if a reader can subtract: a total of 82 with Grade 3 = 41 and Grade 5 = 38 shown gives away a hidden Grade 4 = 3.
