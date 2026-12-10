@@ -8,10 +8,17 @@ Built for the Relate by Neo4j Hackathon. Everything runs on your machine. Nothin
 
 ![Scene 1: two official totals give Puerto Rico's row, which the solver is not given](docs/screenshots/scene1-challenge.png)
 
+## Who it is for
+
+Health departments, school districts and anyone who hides small counts ("never show fewer than 10") but still publishes totals or earlier tables. Hiding a cell does not help if a reader can subtract: a total of 82 with Grade 3 = 41 and Grade 5 = 38 shown gives away a hidden Grade 4 = 3.
+
+**Check your own table:** the first screen of the app has a table where you type counts and tick the ones you would hide. Tallytale checks every hidden count against everything still visible and shows, for each one, how many values a reader cannot rule out (one dot per value) and, when a count is revealed, the one line of arithmetic a reader would use. The landing page is served at http://127.0.0.1:8765/landing/ and links to the app; the app links back under "About Tallytale".
+
+Scope today: one row of groups with totals over consecutive groups. Two-way tables (age × county) and suggesting which extra cells to hide are not supported yet.
+
 ## What it shows in two minutes
 
 1. **Two official totals, a known answer.** The U.S. Census Bureau's 2020 Table 2 prints a total for the 50 states and DC (331,449,281) and a total that also includes Puerto Rico (334,735,155). The solver is given only those two cells, not Puerto Rico's own row (cell B57). From the two totals it derives **3,285,874**, then a separate checker opens B57: equal. B57 is in the same public spreadsheet (and in `data/official/`), so this is a drill with a known answer, not a discovery. Ticking "include the original row" shows `ALREADY_EXPOSED`: the source document itself already publishes it.
-   **Try numbers nobody prepared:** the Challenge page has a "Check my numbers" box. Type any published total and a first part; Tallytale builds a fresh case in its own Relate file and shows the forced second part with its proof.
 2. **Two reviewers, one ledger.** Two browser tabs work on the Pacific states. Tab 1's draft C (California + Oregon) is eligible on its own. Tab 2 records B (Oregon + Washington). Tab 1's preview immediately shows as expired; rechecking gives `B − A + C`, which pins Oregon at exactly **4,237,256**. The sandbox removes B temporarily to show the dependency, inside a transaction that is rolled back.
 3. **Same printed answer, different information.** Publishing C to the nearest 5 or the nearest 10 both print **43,775,480**. With B on record, nearest 5 leaves Oregon at 4,237,255–4,237,259 (5 values, under the floor of 6, held). Nearest 10 leaves 4,237,252–4,237,261 (10 values, eligible under this demo rule). Type any value in that range and the server rebuilds and rechecks a full population.
 4. **Another domain.** The same solver on NASA eclipse counts per century (228, 248, 251, 242, 228). Drafts B and C force the 1701–1800 count (251) through a five-step signed path 2→5→0→4→1→3. Protecting 1601–1700 as well shows that B alone forces it to 248. Eclipse Predictions by Fred Espenak (NASA's GSFC).

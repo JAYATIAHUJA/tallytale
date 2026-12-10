@@ -7,9 +7,9 @@ Setup: `python tasks.py start`, browser at http://127.0.0.1:8765 at 1366×768 or
 | Time | Screen | Action | Narration (spoken) |
 |---|---|---|---|
 | 0:00 | Challenge page | Hold on the headline | "Agencies publish totals, not individuals. But totals combine. Before you publish a number, Tallytale shows what a reader can work out from everything already out there." |
-| 0:08 | "Try numbers nobody prepared" box | Type a total (for example 8,413) and a first part (for example 2,977); click Check my numbers | "Pick any numbers. A total over two parts is already public; I'm about to publish the first part." |
-| 0:16 | New case workspace | Click Run the proof | "Tallytale builds a fresh case in its own Relate file and says hold: the second part is forced to exactly 5,436. Here is the proof: total minus first part." |
-| 0:26 | Same case, draft row rule | Switch FIRST to nearest 10 | "Round the first part to the nearest 10 and the range widens enough to pass the demo rule. Eligible under this demo rule, not 'safe'." |
+| 0:08 | "Check your own table" | Point at the example: Grade 3 = 41, Grade 4 = 3 (ticked hidden), Grade 5 = 38, total published | "A school hides Grade 4 because it's only 3 students, but still publishes the total." |
+| 0:16 | Click "Check what a reader could work out" | Let the case open and check itself | "Tallytale says hold: one dot left, a reader knows it is exactly 3. Here is their arithmetic: 82 minus 41 minus 38." |
+| 0:26 | Back, tick Grade 5 hidden too, check again | Show the row of dots | "Hide Grade 5 as well and 42 values still fit for each. Eligible under this demo rule, not 'safe'." |
 | 0:34 | Challenge page, scene 1 | Run the proof, then Reveal | "Same check on real Census data, as a drill with a known answer: given only the 50-state total and the total with Puerto Rico, it derives 3,285,874. The checker opens Puerto Rico's own cell: equal. That cell is in the same spreadsheet, so this tests the pipeline; it is not a discovery." |
 | 0:46 | Scene 2 | Start scene 2, run the proof | "Two reviewers, one ledger. My draft, California plus Oregon, is eligible on its own." |
 | 0:52 | Second tab | Open second reviewer tab, run, record | "A colleague records Oregon plus Washington." |
