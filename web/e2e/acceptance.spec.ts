@@ -9,7 +9,7 @@ const decision = (p: import("@playwright/test").Page) => p.locator(".decision .b
 const resultBig = (p: import("@playwright/test").Page) => p.locator(".decision .result-big");
 
 test("fresh profile: scene 1 infers Puerto Rico, reveals B57, and the original row is already exposed", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/drills");
   expect(await page.evaluate(() => sessionStorage.length + localStorage.length)).toBe(0);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hiding a small number doesn't hide it.");
   await expect(page.locator(".facts")).toContainText("331,449,281");
@@ -37,7 +37,7 @@ test("sources show pinned official snapshots, hashes and the NASA acknowledgment
 });
 
 test("scene 2: two tabs, B recorded in one, C goes stale in the other, recheck is exact, sandbox remove/restore B", async ({ page, context }) => {
-  await page.goto("/#/?scene=2");
+  await page.goto("/#/drills?scene=2");
   await page.getByRole("button", { name: "Start scene 2" }).click();
   await expect(page).toHaveURL(/#\/case\/pacific-/);
   await page.getByRole("button", { name: "Run the proof" }).click();
@@ -82,7 +82,7 @@ test("scene 2: two tabs, B recorded in one, C goes stale in the other, recheck i
 });
 
 test("scene 3: nearest 5 and nearest 10 print 43,775,480 but leave 5 versus 10 values; witnesses recompute on the server", async ({ page }) => {
-  await page.goto("/#/?scene=3");
+  await page.goto("/#/drills?scene=3");
   await page.getByRole("button", { name: "Start scene 3" }).click();
   await expect(page).toHaveURL(/tab=compare/);
   await page.getByRole("button", { name: "Compare permitted reporting rules" }).click();
@@ -123,7 +123,7 @@ test("scene 3: nearest 5 and nearest 10 print 43,775,480 but leave 5 versus 10 v
 });
 
 test("scene 4: NASA five-edge path, second target forced by B alone", async ({ page }) => {
-  await page.goto("/#/?scene=4");
+  await page.goto("/#/drills?scene=4");
   await page.getByRole("button", { name: "Start scene 4" }).click();
   await expect(page).toHaveURL(/#\/case\/nasa-/);
   await expect(page.getByText("Eclipse Predictions by Fred Espenak (NASA's GSFC)").first()).toBeAttached();
@@ -205,7 +205,7 @@ test("import unseen JSON: total 11 with first 5 forces 6; rounding modes; a rand
   await page.getByRole("button", { name: "Run the proof" }).click();
   await expect(resultBig(page)).toHaveText((total - first).toLocaleString("en-US"));
 
-  await page.goto("/");
+  await page.goto("/#/drills");
   await expect(page.getByLabel("Group 2 count", { exact: true })).toHaveValue("3");
   await page.getByRole("button", { name: "Check what a reader could work out" }).click();
   await expect(page).toHaveURL(/#\/case\/my-table-/);
@@ -215,7 +215,7 @@ test("import unseen JSON: total 11 with first 5 forces 6; rounding modes; a rand
   await expect(page.locator(".decision .equation")).toContainText("= 3");
   await expect(page.locator(".decision .dots-revealed")).toBeVisible();
 
-  await page.goto("/");
+  await page.goto("/#/drills");
   await page.getByLabel("Hide group 3 count").check();
   await page.getByRole("button", { name: "Check what a reader could work out" }).click();
   await expect(page).toHaveURL(/#\/case\/my-table-/);
@@ -232,7 +232,7 @@ test("import unseen JSON: total 11 with first 5 forces 6; rounding modes; a rand
 });
 
 test("check your own table: one-row suggestion and a two-way table with loops and suggested extra cells", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/drills");
   await page.getByRole("button", { name: "Suggest what else to hide" }).click();
   await expect(page.locator(".tablecheck")).toContainText("Also hide Grade 5 (38)");
   await expect(page.getByLabel("Hide group 3 count")).toBeChecked();
@@ -249,7 +249,7 @@ test("check your own table: one-row suggestion and a two-way table with loops an
   await expect(page.locator(".tw-result")).toContainText("table-");
 });
 test("survey guard: Paris is shown, Paris minus newcomers is blocked with the subtraction that names Marie", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/drills");
   await page.getByRole("link", { name: "See the survey guard" }).click();
   await expect(page).toHaveURL(/#\/guard/);
   await page.getByRole("button", { name: "Reset the ledger" }).click();
@@ -270,7 +270,7 @@ test("survey guard: Paris is shown, Paris minus newcomers is blocked with the su
   await expect(page.locator(".guard-log li")).toHaveCount(2);
 });
 test("keyboard only: skip link, run the proof, reveal, and switch inspector tabs with arrow keys", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/drills");
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus")).toHaveText("Skip to content");
   async function tabTo(name: string) {
@@ -373,7 +373,11 @@ for (const L of LAYOUTS) {
     const lib = await (await page.request.get("/v1/library")).json();
     const pac = lib.cases.filter((c: { template: string; revision: number }) => c.template === "pacific" && c.revision >= 2).pop();
     const pages: [string, string, (() => Promise<void>)?][] = [
-      ["challenge", "/", async () => {
+      ["guard", "/#/", async () => {
+        await page.getByRole("button", { name: "Try the Marie attack" }).click();
+        await expect(page.locator(".guard-result")).toContainText("Marie");
+      }],
+      ["challenge", "/#/drills", async () => {
         await page.getByRole("button", { name: "Run the proof" }).click();
         await expect(page.locator(".challenge-result .result-big")).toHaveText("3,285,874");
         await page.getByRole("button", { name: "Skip animation" }).click();
@@ -412,10 +416,10 @@ test("no request ever leaves the machine even when the internet is blocked", asy
     external.push(u.href);
     return route.abort("internetdisconnected");
   });
-  await page.goto("/");
+  await page.goto("/#/drills");
   await page.getByRole("button", { name: "Run the proof" }).click();
   await expect(page.locator(".challenge-result .result-big")).toHaveText("3,285,874");
-  for (const r of ["/#/sources", "/#/benchmarks", "/#/cases", "/#/import"]) { await page.goto(r); await page.waitForLoadState("networkidle"); }
+  for (const r of ["/#/", "/#/sources", "/#/benchmarks", "/#/cases", "/#/import"]) { await page.goto(r); await page.waitForLoadState("networkidle"); }
   // Fonts are bundled with the UI; any attempt to fetch one from elsewhere would land in `external`.
   const fonts = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].map((f) => `${f.family}:${f.status}`); });
   expect(fonts.filter((f) => f.endsWith(":error"))).toEqual([]);

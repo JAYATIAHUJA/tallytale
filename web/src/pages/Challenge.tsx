@@ -59,7 +59,7 @@ export function Challenge({ route }: { route: Route }) {
     finally { setBusy(""); }
   }
   async function openScene(s: typeof SCENES[number]) {
-    if (!s.template) { go("/?scene=1"); return; }
+    if (!s.template) { go("/drills?scene=1"); return; }
     setBusy("scene" + s.k);
     try {
       let id: string;
@@ -110,7 +110,7 @@ export function Challenge({ route }: { route: Route }) {
           <h1>{s.title}</h1>
           <p className="lede">{s.text}</p>
           <div className="row gap wrap"><button className="btn primary" onClick={() => openScene(s)} disabled={!!busy}>{busy ? "Preparing a fresh case…" : `Start scene ${s.k}`}</button>
-            <button className="btn ghost" onClick={() => go("/")}>Back to scene 1</button></div>
+            <button className="btn ghost" onClick={() => go("/drills")}>Back to scene 1</button></div>
         </header>
         {err && <ErrorBox title="Could not start" message={err} />}
       </div>

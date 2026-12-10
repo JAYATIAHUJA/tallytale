@@ -49,8 +49,28 @@ def create_app(workspace_dir: Path | None = None, *, seed: bool = True, fault=No
     if seed:
         ws.ensure_templates()
 
+    allowed_hosts = {"127.0.0.1", "localhost", "[::1]", "testserver"} | {
+        h.strip().lower() for h in os.environ.get("TALLYTALE_ALLOWED_HOSTS", "").split(",") if h.strip()}
+
+    def _hostname(value: str) -> str:
+        v = value.strip().lower()
+        if v.startswith("["):
+            return v[: v.find("]") + 1]
+        return v.rsplit(":", 1)[0] if ":" in v else v
+
     @app.middleware("http")
     async def headers(request: Request, call_next):
+        # The service only answers to local host names, which blocks DNS-rebinding pages, and refuses
+        # state-changing requests sent by pages from another origin (cross-site request forgery).
+        host = request.headers.get("host", "")
+        if _hostname(host) not in allowed_hosts:
+            return _err(403, "HOST_NOT_ALLOWED", "This service only answers on localhost.")
+        if request.method not in ("GET", "HEAD", "OPTIONS"):
+            origin = request.headers.get("origin")
+            if origin is not None and origin.split("://", 1)[-1].lower() != host.lower():
+                return _err(403, "CROSS_ORIGIN", "Requests from other web pages are refused.")
+            if request.headers.get("sec-fetch-site", "same-origin") not in ("same-origin", "none"):
+                return _err(403, "CROSS_ORIGIN", "Requests from other web pages are refused.")
         resp = await call_next(request)
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "no-referrer"
@@ -85,6 +105,8 @@ def create_app(workspace_dir: Path | None = None, *, seed: bool = True, fault=No
         return _err(500, "SOURCE_SNAPSHOT_INVALID", str(e))
 
     async def body(request: Request):
+        if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
+            raise ValidationFailure("UNSUPPORTED_MEDIA_TYPE", [{"path": "/", "message": "send the body as application/json"}])
         cl = request.headers.get("content-length")
         if cl and cl.isdigit() and int(cl) > MAX_BYTES:
             raise _TooLarge()

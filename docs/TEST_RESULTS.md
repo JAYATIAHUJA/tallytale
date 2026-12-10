@@ -2,16 +2,16 @@
 
 All numbers below come from runs on the machine described at the end. Nothing here is estimated. Raw logs: `test-results/verify.log`, `test-results/cleanroom-verify.log`, `test-results/cleanroom-bootstrap.log`, `test-results/e2e.json`, `docs/perf-results.json`. Local user paths in the committed logs are replaced with `<repo>` and `<cleanroom>`; nothing else is edited.
 
-## `python tasks.py verify` (project folder, rerun 2026-12-11 after adding the survey guard)
+## `python tasks.py verify` (project folder, rerun 2026-12-11 after the security fixes and guard-first home)
 
 | Step | Result | Time |
 |---|---|---|
-| pytest: unit, 600-case brute-force oracle, 150 contradiction cases, 300-case two-way brute-force oracle, 300-case survey-guard brute-force oracle, Relate persistence, API, schema | **1571 passed** | 22.6 s |
+| pytest: unit, 600-case brute-force oracle, 150 contradiction cases, 300-case two-way brute-force oracle, 300-case survey-guard brute-force oracle, security attack replays, Relate persistence, API, schema | **1574 passed** | 20.2 s |
 | Pinned source hashes and cross-check against the supplied extract | all true | 0.6 s |
 | Public-data benchmarks | Census PR match, Pacific match, NASA match (both targets), **48/48 windows in 265.0 ms** (an arithmetic identity, so this is a pipeline regression check) | 1.0 s |
 | UI typecheck (`tsc --noEmit`) and Vite production build | pass | 7.9 s |
-| Playwright 1.65.2 browser acceptance suite (Chromium, internet blocked) | **17 passed** (1 skipped: the optional demo recorder) | 73.7 s |
-| Performance: 100 previews on the 64-bin / 256-row / 16-target fixture | median 70.7 ms, p95 106.1 ms, max 140.9 ms | 9.7 s |
+| Playwright 1.65.2 browser acceptance suite (Chromium, internet blocked) | **17 passed** (1 skipped: the optional demo recorder) | 62.5 s |
+| Performance: 100 previews on the 64-bin / 256-row / 16-target fixture | median 75.5 ms, p95 140.4 ms, max 164.2 ms | 11.0 s |
 
 The run before the survey guard gave 1263 pytest and 16 browser tests, median 83.2 ms, p95 153.6 ms. The run before two-way tables gave 919 pytest and 15 browser tests, median 89.5 ms, p95 157.1 ms. The clean-room run below predates two-way tables.
 
@@ -52,6 +52,7 @@ Screenshots were inspected by eye. Defects found and fixed during this pass: tab
 
 | Run | Cold first call | Median | p95 | Max | Target |
 |---|---|---|---|---|---|
+| Project folder (2026-12-11, security fixes) | n/a | **75.5 ms** | **140.4 ms** | 164.2 ms | same |
 | Project folder (2026-12-11, survey guard) | n/a | **70.7 ms** | **106.1 ms** | 140.9 ms | same |
 | Project folder (2026-12-10, two-way tables) | n/a | **83.2 ms** | **153.6 ms** | 189.9 ms | same |
 | Project folder (2026-12-10, earlier) | 137.9 ms | **89.5 ms** | **157.1 ms** | 194.5 ms | median < 250 ms, p95 < 1 s |

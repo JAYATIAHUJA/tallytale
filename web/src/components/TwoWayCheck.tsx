@@ -163,7 +163,7 @@ export function TwoWayCheck() {
             <div className="tw-suggest">
               <strong>{res.suggestion.complete ? `Suggestion: also hide ${res.suggestion.added.length} more ${res.suggestion.added.length === 1 ? "cell" : "cells"}` : "No complete fix found within the limits"}</strong>
               <ul>{res.suggestion.added.map(([r, c]) => <li key={`${r}-${c}`}>{res.rows[r]} · {res.cols[c]} ({cells[r][c]})</li>)}</ul>
-              {res.suggestion.complete && <p className="small">After that, every hidden count is eligible under this demo rule. Chosen to hide as little as possible: cells in the same rows and columns, smallest values first (marked with a dashed border above).</p>}
+              {res.suggestion.complete && <p className="small">After that, every hidden count is eligible under this demo rule. Picked step by step: cells in the same rows and columns, smallest values first (marked with a dashed border above). A small set, not guaranteed to be the smallest possible.</p>}
               <button className="btn" onClick={() => { setHidden(res.suggestion!.hidden); check(res.suggestion!.hidden); }}>Apply suggestion and recheck</button>
             </div>
           )}

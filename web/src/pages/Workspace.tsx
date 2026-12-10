@@ -188,8 +188,8 @@ export function Workspace({ caseId, route }: { caseId: string; route: Route }) {
           <strong>{guide.title}</strong>
           <ol>{guide.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
           <div className="row gap">
-            <button className="btn ghost small" onClick={() => go("/")}>Back to the challenge</button>
-            {guide.next && <button className="btn ghost small" onClick={() => go(`/?scene=${guide.next}`)}>Next scene</button>}
+            <button className="btn ghost small" onClick={() => go("/drills")}>Back to the table checks</button>
+            {guide.next && <button className="btn ghost small" onClick={() => go(`/drills?scene=${guide.next}`)}>Next scene</button>}
           </div>
         </aside>
       )}

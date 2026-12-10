@@ -62,7 +62,8 @@ def seed_demo(out: Path) -> dict:
     from . import templates as tpl
     out = Path(out)
     with tempfile.TemporaryDirectory(prefix="tallytale-seed-") as tmp:
-        ws = Workspace(Path(tmp))
+        # Fixed key so the synthetic demo store is reproducible; real workspaces get a random key.
+        ws = Workspace(Path(tmp), key=b"tallytale-synthetic-seed")
         doc, meta = tpl.survey_tutorial()
         meta["case_id"] = "review"
         c = ws.create_case(doc, meta)

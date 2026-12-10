@@ -11,7 +11,7 @@ from pathlib import Path
 
 from . import ENGINE_VERSION
 from . import graphstore as gs
-from .canonical import digest
+from .canonical import digest, keyed_digest
 from .engine import draft_public_rows, evaluate, finest_passing
 from .transform import DRAFT_MODES, MODE_FINENESS, band, describe
 from .validate import (ID_RE, ValidationFailure, require_fields, validate_case, validate_draft, validate_policy,
@@ -47,8 +47,8 @@ def _summary(st: dict) -> dict:
         "scope_id": st["scope"]["id"], "bins": len(st["scope"]["bins"]), "targets": len(st["targets"]), "rows": len(st["ledger"])}
 
 
-def fingerprint(case_id: str, st: dict, draft: list[dict]) -> str:
-    return digest({
+def fingerprint(case_id: str, st: dict, draft: list[dict], key: bytes) -> str:
+    return keyed_digest(key, {
         "case": case_id, "base_revision": st["revision"], "scope": st["scope"], "policy": st["policy"],
         "targets": st["targets"], "history_complete": st["history_complete"], "engine": ENGINE_VERSION,
         "ledger": [{k: f[k] for k in ("id", "left", "right", "mode", "display", "rev")} for f in st["ledger"]],
@@ -57,14 +57,23 @@ def fingerprint(case_id: str, st: dict, draft: list[dict]) -> str:
 
 
 class Workspace:
-    def __init__(self, root: Path, fault=None):
+    def __init__(self, root: Path, fault=None, key: bytes | None = None):
         self.root = Path(root)
         self.cases_dir = self.root / "cases"
         self.cases_dir.mkdir(parents=True, exist_ok=True)
+        self.key = key or self._load_key()
+        # Drafts of imported cases hold the user's private exact values; they live only in this process.
+        self._mem_drafts: dict[str, dict] = {}
         self.owners: dict[str, gs.Owner] = {}
         self.lock = threading.Lock()
         self.fault = fault  # test hook: callable(stage) raising to simulate a crash
         self._row_meta: dict[str, dict] = {}
+
+    def _load_key(self) -> bytes:
+        p = self.root / ".secret"
+        if not p.exists():
+            p.write_text(secrets.token_hex(32), encoding="ascii")
+        return bytes.fromhex(p.read_text(encoding="ascii").strip())
 
     # ---------- lifecycle ----------
     def close(self):
@@ -105,8 +114,7 @@ class Workspace:
             base = "c-" + base
         case_id = meta.get("case_id") or f"{base}-{secrets.token_hex(3)}"
         meta["case_id"] = case_id
-        if "drafts" not in meta and doc.get("draft"):
-            meta["drafts"] = {"default": doc["draft"]}
+        mem = {"default": doc["draft"]} if "drafts" not in meta and doc.get("draft") else None
         row_meta = meta.get("row_meta", {})
         meta.setdefault("title", doc.get("title") or doc["scope"]["id"])
         hist = [{**r, **row_meta.get(r["id"], {})} for r in doc["history"]]
@@ -123,6 +131,8 @@ class Workspace:
             raise
         with self.lock:
             self.owners[case_id] = o
+            if mem:
+                self._mem_drafts[case_id] = mem
         return self.get_case(case_id)
 
     def fresh_from_template(self, name: str) -> dict:
@@ -148,7 +158,7 @@ class Workspace:
 
     def _public_state(self, st):
         extras = st["drafts"]
-        drafts = {k: v for k, v in extras.items() if k not in ("row_meta", "second_target", "held_out")}
+        drafts = {k: v for k, v in extras.items() if k not in ("row_meta", "second_target", "held_out")} | self._mem_drafts.get(st["id"], {})
         return {**{k: v for k, v in st.items() if k not in ("drafts", "at_revision")}, "drafts": drafts,
                 "row_meta": extras.get("row_meta", {}), "second_target": extras.get("second_target"),
                 "held_out": extras.get("held_out"), "engine": ENGINE_VERSION}
@@ -210,7 +220,7 @@ class Workspace:
 
     def _receipt(self, case_id, st, draft, res, pub, *, kind="preview"):
         return {
-            "kind": kind, "case": case_id, "base_revision": st["revision"], "fingerprint": fingerprint(case_id, st, draft),
+            "kind": kind, "case": case_id, "base_revision": st["revision"], "fingerprint": fingerprint(case_id, st, draft, self.key),
             "engine": ENGINE_VERSION, "policy_version": st["policy"]["id"], "scope": st["scope"]["id"],
             "proposed": [{k: p[k] for k in ("id", "left", "right", "mode", "display", "implied", "text")} for p in pub],
             "result": res, "warnings": WARNINGS + self._extra_warnings(res, st),
@@ -329,7 +339,7 @@ class Workspace:
         rid = body["request_id"]
         if not isinstance(rid, str) or not REQUEST_ID_RE.fullmatch(rid):
             raise ValidationFailure("INVALID", [{"path": "/request_id", "message": "must be 8-80 characters of [A-Za-z0-9._-]"}])
-        payload = digest({"case": case_id, "base_revision": body["base_revision"], "digest": body["digest"],
+        payload = keyed_digest(self.key, {"case": case_id, "base_revision": body["base_revision"], "digest": body["digest"],
                           "engine": body["engine_version"], "draft": body["draft"]})
 
         def run(conn):
@@ -344,7 +354,7 @@ class Workspace:
                 raise Conflict("STALE", f"reviewed with engine {body['engine_version']}; server runs {ENGINE_VERSION}",
                                {"changes": {"rows": [], "releases": []}, "reason": "engine"})
             draft = self._draft(st, body["draft"])
-            fp = fingerprint(case_id, st, draft)
+            fp = fingerprint(case_id, st, draft, self.key)
             if fp != body["digest"]:
                 raise Conflict("STALE", "the reviewed input no longer matches the saved case state; recheck before approving",
                                {"changes": gs.changes_since(conn, body["base_revision"]), "reason": "fingerprint"})

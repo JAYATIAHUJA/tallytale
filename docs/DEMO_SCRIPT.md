@@ -1,27 +1,19 @@
-# Demo script and shot list (target 1:55)
+# Demo script (about 105 seconds)
 
-Status: **narrated video not yet recorded.** A real silent screen capture of this flow (67 s, 1366×768, recorded from the running app by Playwright on 2026-12-10) is in [demo-capture-silent.webm](demo-capture-silent.webm). It follows the order below, from the typed numbers (8,413 and 2,977) to the NASA proof, and has no narration or captions; a narrated video under two minutes still has to be recorded and uploaded by the entrant. The script below opens on numbers typed live, so viewers see a case that could not have been prepared.
+Status: **narrated video not yet recorded.** The older silent capture (`demo-capture-silent.webm`) shows the previous home screen and is out of date.
 
-Setup: `python tasks.py start`, browser at http://127.0.0.1:8765 at 1366×768 or larger, press "Reset demo" on the Challenge page first.
+Setup: `python tasks.py start`, then open http://127.0.0.1:8765 at 1366×768 or larger. The app opens on the survey guard. Press "Reset the ledger" before recording.
 
-| Time | Screen | Action | Narration (spoken) |
+| Time | Screen | Action | Narration |
 |---|---|---|---|
-| 0:00 | Challenge page | Hold on the headline | "Agencies publish totals, not individuals. But totals combine. Before you publish a number, Tallytale shows what a reader can work out from everything already out there." |
-| 0:08 | "Check your own table" | Point at the example: Grade 3 = 41, Grade 4 = 3 (ticked hidden), Grade 5 = 38, total published | "A school hides Grade 4 because it's only 3 students, but still publishes the total." |
-| 0:16 | Click "Check what a reader could work out" | Let the case open and check itself | "Tallytale says hold: one dot left, a reader knows it is exactly 3. Here is their arithmetic: 82 minus 41 minus 38." |
-| 0:26 | Back, tick Grade 5 hidden too, check again | Show the row of dots | "Hide Grade 5 as well and 42 values still fit for each. Eligible under this demo rule, not 'safe'." |
-| 0:34 | Challenge page, scene 1 | Run the proof, then Reveal | "Same check on real Census data, as a drill with a known answer: given only the 50-state total and the total with Puerto Rico, it derives 3,285,874. The checker opens Puerto Rico's own cell: equal. That cell is in the same spreadsheet, so this tests the pipeline; it is not a discovery." |
-| 0:46 | Scene 2 | Start scene 2, run the proof | "Two reviewers, one ledger. My draft, California plus Oregon, is eligible on its own." |
-| 0:52 | Second tab | Open second reviewer tab, run, record | "A colleague records Oregon plus Washington." |
-| 0:58 | First tab | Expired banner appears; click Recheck | "My preview has expired. Rechecked against the new revision, B minus A plus C pins Oregon exactly." |
-| 1:08 | Sandbox | Remove B, run, reset | "The sandbox removes B inside a rolled-back Relate transaction to show the dependency. Nothing is written." |
-| 1:15 | Scene 3, Compare rules | Click compare | "Rounding: nearest 5 and nearest 10 print the same 43,775,480. With B on record, nearest 5 leaves five possible values, under the floor; nearest 10 leaves ten." |
-| 1:27 | Possible populations | Drag the slider | "Pick any value in the range and the server rebuilds a full population and checks it against every report." |
-| 1:35 | Graph tab | Show the LIMIT table and the Cypher | "Every published total is a pair of signed LIMIT edges in the Relate graph. Each decision reads them live, then a shortest-path search finds the proof. Change an edge and the answer changes." |
-| 1:45 | Scene 4 | Run the proof on NASA eclipses | "Same solver, different domain: five centuries of eclipse counts, a five-step path through four reports. Eclipse Predictions by Fred Espenak, NASA's GSFC." |
-| 1:52 | README | Hold | "One Relate file per case: every release, every decision, every proof. Local and open source." |
-Rules for the recording: show only the real app; no mock screens; no claims that a release is "safe"; keep the NASA acknowledgment visible when scene 4 is on screen; mention that results are "eligible under this demo rule"; call the Census scene a known-answer drill, and do not present the 48-window check as a discovery (it is an arithmetic identity used as a pipeline regression test).
+| 0:00 | Title card or the r/managers quote | Hold | "'If you stand out in your results, upper management will be chasing you down.' That's an employee talking about an anonymous survey." |
+| 0:10 | Survey guard (home) | Office = Paris, press Show results | "Survey tools only show a group if at least five people are in it. Paris has twelve. Shown." |
+| 0:20 | Same | Tenure = 1 year or more, press Show results | "Now Paris, people with a year or more. Eleven people, so a plain five-person rule shows it. Subtract the two, and you have the one person who joined this year: Marie." |
+| 0:30 | Blocked card | Point at the equation and the note | "Tallytale blocks it and shows exactly why: Paris minus Paris-one-year-or-more equals Marie. A plain threshold would have shown it." |
+| 0:42 | Ledger panel and score | Point at the counter | "Every view that is shown is stored in a Relate graph: an Answer node linked to its members. Before each new view, the guard reads those links with Cypher and checks, exactly, whether any combination pins down a group under five. It catches chains of three or more views, not only pairs." |
+| 0:58 | Developer box | Scroll to the curl snippet | "Put it in front of your own endpoint. You send the member IDs of the group, never the answers. Serve the number only if allowed is true." |
+| 1:10 | Table checks (nav) | Show the 82 − 41 − 38 = 3 example, then the two-way table with Apply suggestion | "The same idea for published tables: hidden counts that can be subtracted back, in one row or a two-way table, with suggestions for what else to hide." |
+| 1:30 | Same | Hold | "The Census figure in the app is a drill with a known answer: the row is in the same public spreadsheet." |
+| 1:37 | Guard page | Hold | "What it does not cover: free-text comments, timing, and averages pinned by their limits. 'At least five people' is not anonymity. Tallytale shows the subtraction before anyone else does." |
 
-## Recording
-
-A silent capture of this flow can be produced by the browser suite's recorder (Chromium screen video, no narration): set `DEMO_VIDEO=1` and run `npx playwright test e2e/demo-video.spec.ts` in `web/` (spec: `web/e2e/demo-video.spec.ts`). Output goes to `test-results/demo-video/`. Use it as a guide track or as b-roll; add narration in any editor. The submitted video must be under two minutes.
+Unscripted judge challenge: choose any filters. Every view that would let you add and subtract down to fewer than 5 people is blocked; others are shown with their average.

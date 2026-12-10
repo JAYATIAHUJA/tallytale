@@ -10,8 +10,8 @@ import { Sources } from "./pages/Sources";
 import { Workspace } from "./pages/Workspace";
 
 const NAV = [
-  { to: "/", label: "Challenge", match: "" },
-  { to: "/guard", label: "Survey guard", match: "guard" },
+  { to: "/", label: "Survey guard", match: "" },
+  { to: "/drills", label: "Table checks", match: "drills" },
   { to: "/cases", label: "Cases", match: "cases" },
   { to: "/import", label: "Import", match: "import" },
   { to: "/benchmarks", label: "Benchmarks", match: "benchmarks" },
@@ -31,14 +31,14 @@ export function App() {
   }, [route.path.join("/")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   let page;
-  if (head === "") page = <Challenge route={route} />;
+  if (head === "" || head === "guard") page = <Guard />;
+  else if (head === "drills") page = <Challenge route={route} />;
   else if (head === "cases") page = <Library />;
   else if (head === "case" && route.path[1]) page = <Workspace key={route.path[1]} caseId={route.path[1]} route={route} />;
   else if (head === "import") page = <ImportPage />;
-  else if (head === "guard") page = <Guard />;
   else if (head === "benchmarks") page = <Benchmarks />;
   else if (head === "sources") page = <Sources />;
-  else page = <div className="page"><h1>Page not found</h1><p><a href="#/">Back to the challenge</a></p></div>;
+  else page = <div className="page"><h1>Page not found</h1><p><a href="#/">Back to the start</a></p></div>;
 
   return (
     <>

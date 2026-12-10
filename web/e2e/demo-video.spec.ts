@@ -15,7 +15,7 @@ test("demo capture", async ({ browser }) => {
   const t0 = Date.now();
 
   // 0:00 headline
-  await page.goto("/");
+  await page.goto("/#/drills");
   await page.getByRole("button", { name: /Reset demo/ }).click();
   await expect(page.getByRole("button", { name: /Reset demo/ })).toBeEnabled({ timeout: 30_000 });
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -31,7 +31,7 @@ test("demo capture", async ({ browser }) => {
   await pause(5000);
 
   // 0:34 Census known-answer drill
-  await page.goto("/");
+  await page.goto("/#/drills");
   await page.getByRole("button", { name: "Run the proof" }).click();
   await expect(page.locator(".challenge-result .result-big")).toHaveText("3,285,874");
   await page.locator(".challenge-result").scrollIntoViewIfNeeded();
@@ -41,7 +41,7 @@ test("demo capture", async ({ browser }) => {
   await pause(3000);
 
   // 0:46 two reviewers, one ledger
-  await page.goto("/#/?scene=2");
+  await page.goto("/#/drills?scene=2");
   await page.getByRole("button", { name: "Start scene 2" }).click();
   await page.getByRole("button", { name: "Run the proof" }).click();
   await expect(decision).toHaveText("Eligible under this demo rule");
@@ -67,7 +67,7 @@ test("demo capture", async ({ browser }) => {
   await page.getByRole("button", { name: "Reset sandbox" }).click();
 
   // 1:15 same printed answer, different information
-  await page.goto("/#/?scene=3");
+  await page.goto("/#/drills?scene=3");
   await page.getByRole("button", { name: "Start scene 3" }).click();
   await page.getByRole("button", { name: "Compare permitted reporting rules" }).click();
   await page.locator(".compare").scrollIntoViewIfNeeded();
@@ -89,7 +89,7 @@ test("demo capture", async ({ browser }) => {
   await pause(5000);
 
   // 1:45 NASA eclipses
-  await page.goto("/#/?scene=4");
+  await page.goto("/#/drills?scene=4");
   await page.getByRole("button", { name: "Start scene 4" }).click();
   await page.getByRole("button", { name: "Run the proof" }).click();
   await expect(result).toHaveText("251");

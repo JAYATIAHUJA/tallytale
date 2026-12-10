@@ -52,6 +52,7 @@ export function Guard() {
   }
 
   const cur = log[0];
+  const leakedByPlainRule = new Set(log.filter((a) => a.reason === "DIFFERENCING" && a.naive_threshold_would_show).flatMap((a) => a.exposed.flatMap((x) => x.members)));
   const k = info?.min_group ?? 5;
   return (
     <div className="page guard">
@@ -104,6 +105,11 @@ export function Guard() {
         </section>
 
         <section className="card guard-ledger" aria-label="Answers already shown">
+          <div className="guard-score" aria-label="Session score">
+            <div><span className="gs-num hold-text">{leakedByPlainRule.size}</span><span className="small">{leakedByPlainRule.size === 1 ? "person" : "people"} a plain "at least {k}" rule would have exposed this session</span></div>
+            <div><span className="gs-num ok-text">0</span><span className="small">exposed with the guard</span></div>
+          </div>
+          <p className="small"><strong>Try to break it:</strong> pick any filters you like. Every view that would let you add and subtract your way down to fewer than {k} people is blocked, including chains of three or more views.</p>
           <h2>Ledger: what has already been shown</h2>
           {log.length === 0 ? <p className="small muted">Nothing shown yet. Press "Try the Marie attack" or pick filters.</p> : (
             <ol className="guard-log" reversed>

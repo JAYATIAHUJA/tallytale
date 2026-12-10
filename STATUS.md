@@ -26,7 +26,7 @@ Last updated: 2026-12-10 (build complete; audit fixes applied; submission steps 
 
 - No narrated demo video yet. The pitch now leads with the survey guard; docs/DEMO_SCRIPT.md predates it.
 - No Devpost entry found publicly as of 2026-12-10 (https://devpost.com/software/tallytale returned 404): submit before 2026-12-11 6 pm PST.
-- Known from the audit, not fixed: approval fingerprints can reveal exact draft values by brute force; exact draft values are stored in case files; the local API accepts cross-site text/plain requests.
+- 2026-12-11 audit fixes: keyed (HMAC) fingerprints and approval digests, import drafts kept in memory only, Host/Origin/Sec-Fetch-Site and JSON-only checks; guard is the home screen, table drills at /#/drills; two-way suggestion wording no longer claims a minimum. Verify: all 6 steps pass, pytest 1574, Playwright 17, perf median 75.5 ms, p95 140.4 ms.
 - GitHub repository https://github.com/JAYATIAHUJA/tallytale is public with the required topics; the Devpost submission is the entrant's action.
 - The silent capture predates the "Check your own table" entry and two-way tables.
 - Tested on Windows 11 and macOS (Apple silicon), Chromium only; Linux, Firefox and WebKit were not run.

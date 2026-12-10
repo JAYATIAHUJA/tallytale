@@ -492,3 +492,6 @@ textarea.area, .area { width: 100%; min-height: 220px; font-family: var(--mono);
 .guard-log li.blocked { color: #b03a2e; }
 .guard .code { color: #1d1d1f; opacity: 1; white-space: pre-wrap; word-break: break-all; font-size: .8rem; background: rgba(0,0,0,.06); padding: .7rem; border-radius: 6px; }
 .guard .truth { font-size: .75rem; font-weight: normal; opacity: .75; margin-left: .4rem; }
+.guard-score { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-bottom: .8rem; }
+.guard-score > div { display: flex; flex-direction: column; gap: .2rem; padding: .6rem; border-radius: 8px; background: rgba(0,0,0,.04); }
+.gs-num { font-size: 2rem; font-weight: 700; line-height: 1; }

@@ -91,7 +91,7 @@ def test_remote_failure_does_not_break_offline_use(monkeypatch, tmp_path):
     assert load_snapshot()["hash_ok"]
     from fastapi.testclient import TestClient
     from tallytale.api import create_app
-    with TestClient(create_app(tmp_path / "ws")) as c:
+    with TestClient(create_app(tmp_path / "ws"), headers={"Content-Type": "application/json"}) as c:
         assert c.get("/v1/sources").status_code == 200
         lib = c.get("/v1/library").json()
         census = next(t for t in lib["templates"] if t["name"] == "census-pr")["live_case"]

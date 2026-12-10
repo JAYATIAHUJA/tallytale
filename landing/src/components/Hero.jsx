@@ -8,22 +8,22 @@ export default function Hero() {
       </div>
 
       <div className="hero__content">
-        <p className="hero__eyebrow">Before the next total goes out</p>
+        <p className="hero__eyebrow">"At least 5 people" is not anonymity</p>
         <h1 className="hero__title" id="hero-title">
           Every Total
           <br />
           Tells a Tale
         </h1>
         <p className="hero__lede">
-          A school hides “Grade 4: 3 students” but still publishes the total. Anyone can subtract:
-          82 − 41 − 38 = 3. Tallytale checks your table against everything already published and shows exactly
-          what a reader could work out, with a proof you can check by hand.
+          A survey dashboard shows “Paris” (12 people) and “Paris, 1 year or more” (11 people). Each view passes the
+          5-person rule. Subtract them and you have Marie’s answer. Tallytale remembers every group already shown, in a
+          Relate graph, and blocks the view that completes the subtraction. It also checks published tables.
         </p>
         <div className="hero__actions">
-          <a className="btn btn--pink" href="#how">
-            See How It Works <span className="arrow" aria-hidden="true">→</span>
+          <a className="btn btn--pink" href="/#/">
+            Try the Survey Guard <span className="arrow" aria-hidden="true">→</span>
           </a>
-          <a className="btn btn--ghost" href="/#/?to=check">Check Your Own Table</a>
+          <a className="btn btn--ghost" href="/#/drills?to=check">Check Your Own Table</a>
         </div>
       </div>
 

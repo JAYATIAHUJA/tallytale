@@ -9,7 +9,7 @@ from tallytale.api import create_app
 
 @pytest.fixture
 def client(tmp_path):
-    with TestClient(create_app(tmp_path / "ws")) as c:
+    with TestClient(create_app(tmp_path / "ws"), headers={"Content-Type": "application/json"}) as c:
         yield c
 
 

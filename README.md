@@ -12,7 +12,7 @@ Built for the Relate by Neo4j Hackathon. Everything runs on your machine. Nothin
 
 ## Survey guard (start here)
 
-Open http://127.0.0.1:8765/#/guard after `python tasks.py start` and press **Try the Marie attack**. The dashboard (36 invented employees) shows "Paris"; the next view, "Paris, 1 year or more", is blocked, with the subtraction that would reveal Marie and a note that a plain "at least 5 people" check would have shown it.
+Open http://127.0.0.1:8765 after `python tasks.py start` (the app opens on the guard) and press **Try the Marie attack**. The dashboard (36 invented employees) shows "Paris"; the next view, "Paris, 1 year or more", is blocked, with the subtraction that would reveal Marie and a note that a plain "at least 5 people" check would have shown it.
 
 How it works:
 
@@ -27,7 +27,7 @@ How it works:
 
 Health departments, school districts and anyone who hides small counts ("never show fewer than 10") but still publishes totals or earlier tables. Hiding a cell does not help if a reader can subtract: a total of 82 with Grade 3 = 41 and Grade 5 = 38 shown gives away a hidden Grade 4 = 3.
 
-**Check your own table:** the first screen of the app has a table where you type counts and tick the ones you would hide. Tallytale checks every hidden count against everything still visible and shows, for each one, how many values a reader cannot rule out (one dot per value) and, when a count is revealed, the one line of arithmetic a reader would use. The landing page is served at http://127.0.0.1:8765/landing/ and links to the app; the app links back under "About Tallytale".
+**Check your own table:** the "Table checks" page (`/#/drills`) has a table where you type counts and tick the ones you would hide. Tallytale checks every hidden count against everything still visible and shows, for each one, how many values a reader cannot rule out (one dot per value) and, when a count is revealed, the one line of arithmetic a reader would use. The landing page is served at http://127.0.0.1:8765/landing/ and links to the app; the app links back under "About Tallytale".
 
 **Two-way tables (rows × columns).** Switch "Check your own table" to "Two-way table" for tables such as area × age where every row total and column total is published. Tallytale works out the exact range a reader can infer for each hidden cell (as a max-flow problem; the bounds are tested against brute-force enumeration on 300 random tables), outlines the loop of hidden cells that keeps a range open, and shows the row or column subtraction when a cell is revealed. Each check is stored in its own Relate file (`workspace/tables/table-<id>.rl`): rows and columns are nodes, shown cells are `SHOWN` relationships with their values, hidden cells are `HIDDEN` relationships with no value, and the solver reads them back with Cypher. Hidden values are never written to the file.
 
@@ -43,6 +43,13 @@ Scope: two-way tables up to 12 × 12 with up to 60 hidden cells, totals publishe
 4. **Another domain.** The same solver on NASA eclipse counts per century (228, 248, 251, 242, 228). Drafts B and C force the 1701–1800 count (251) through a five-step signed path 2→5→0→4→1→3. Protecting 1601–1700 as well shows that B alone forces it to 248. Eclipse Predictions by Fred Espenak (NASA's GSFC).
 
 A **48-window regression check** derives the middle state of every run of three alphabetical states from three totals and compares it with the official row (48/48, with per-window timings and drill-down). The arithmetic (middle = B + C − A, where A covers all three states, B the last two and C the first two) is an identity, so 48/48 is expected by construction: it tests the whole pipeline (source parsing, graph writes and reads, solver, independent verifier) on real numbers, not the accuracy of a statistical method.
+
+## Security and privacy of the tool itself
+
+- The service binds to 127.0.0.1, answers only to local host names (blocks DNS rebinding), refuses state-changing requests from other web pages (Origin and Sec-Fetch-Site checks), and accepts request bodies only as `application/json`.
+- Digests that cover private exact values (preview fingerprints and approval payloads) are HMAC-SHA256 with a random per-workspace key in `workspace/.secret`, so a stored digest cannot be reversed by trying every value. The synthetic demo store uses a fixed key so it is reproducible.
+- Draft exact values of imported cases are kept in memory only and are never written to the case file; after a restart, re-enter them. Approved releases store only the published (rounded) rows.
+- `tests/test_security.py` replays each of these attacks and requires it to fail.
 
 ## Quick start
 
