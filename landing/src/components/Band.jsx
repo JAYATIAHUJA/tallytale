@@ -36,13 +36,13 @@ export default function Band() {
           <span className="avatar avatar--rider" style={{ backgroundImage: `url(${rider})` }} />
           <span className="avatar avatar--walker" style={{ backgroundImage: `url(${walker})` }} />
         </div>
-        <strong className="band__stat">48/48</strong>
+        <strong className="band__stat">3</strong>
         <span className="band__stat-label">
-          Regression windows
+          Hidden students
           <br />
-          rebuilt end to end
+          found by one subtraction
         </span>
-        <p>Real Census totals run through parsing, the graph, the solver and an independent verifier.</p>
+        <p>Who it is for: health departments, school districts and anyone who hides small counts but still publishes totals.</p>
       </div>
     </section>
   )

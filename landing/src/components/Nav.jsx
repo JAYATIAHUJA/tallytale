@@ -60,7 +60,7 @@ export default function Nav() {
           </a>
         ))}
       </nav>
-      <a href="#start" className="btn btn--white nav__cta">Get Started</a>
+      <a href="/" className="btn btn--white nav__cta">Open the App</a>
       <button
         type="button"
         className="nav__toggle"

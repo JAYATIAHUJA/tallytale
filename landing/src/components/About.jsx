@@ -1,8 +1,8 @@
 const STATS = [
-  { value: '2', unit: 'totals', tone: 'pink', title: 'Is all it takes', text: 'to give away Puerto Rico’s 3,285,874, exactly' },
-  { value: '1', unit: 'file', tone: 'blue', title: 'Relate file per case', text: 'scope, releases, proofs and approvals together' },
-  { value: '0', unit: 'uploads', tone: 'blue', title: 'Runs on your machine', text: 'works fully offline after setup' },
-  { value: '6', unit: '+', tone: 'pink', title: 'Values left open', text: 'the demo rule a draft must meet to be eligible' },
+  { value: '1', unit: 'total', tone: 'pink', title: 'Is enough', text: 'to undo a hidden cell when the other counts are shown' },
+  { value: '∞', unit: 'memory', tone: 'blue', title: 'Every release remembered', text: 'each new table is checked against all earlier ones' },
+  { value: '1', unit: 'line', tone: 'pink', title: 'Of arithmetic', text: 'shows how a reader would work out each revealed count' },
+  { value: '0', unit: 'uploads', tone: 'blue', title: 'Runs on your machine', text: 'counts only, never individual records' },
 ]
 
 function Cloud() {

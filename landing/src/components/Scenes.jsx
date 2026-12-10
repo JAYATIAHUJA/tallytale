@@ -35,8 +35,8 @@ export default function Scenes() {
           <span className="p">Two minutes.</span>
         </h2>
         <p className="how__intro" data-reveal style={{ '--d': '.1s' }}>
-          Real numbers from pinned official sources. Each scene ends in a range, a proof, and a verdict a person
-          can recheck without trusting the software.
+          Start with your own table, then see the same check on real numbers from pinned official sources. Each
+          scene ends in a range, a proof, and a verdict a person can recheck without trusting the software.
         </p>
       </div>
 

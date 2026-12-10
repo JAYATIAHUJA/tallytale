@@ -15,14 +15,15 @@ export default function Hero() {
           Tells a Tale
         </h1>
         <p className="hero__lede">
-          Put a new number next to everything already published, and a reader may work out a cell you meant
-          to protect. Tallytale shows exactly what they can learn, with a proof you can check by hand.
+          A school hides “Grade 4: 3 students” but still publishes the total. Anyone can subtract:
+          82 − 41 − 38 = 3. Tallytale checks your table against everything already published and shows exactly
+          what a reader could work out, with a proof you can check by hand.
         </p>
         <div className="hero__actions">
           <a className="btn btn--pink" href="#how">
-            See the Proof <span className="arrow" aria-hidden="true">→</span>
+            See How It Works <span className="arrow" aria-hidden="true">→</span>
           </a>
-          <a className="btn btn--ghost" href="#about">Learn Our Story</a>
+          <a className="btn btn--ghost" href="/#/?to=check">Check Your Own Table</a>
         </div>
       </div>
 

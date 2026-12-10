@@ -45,7 +45,7 @@ export default function Start() {
             Each case lives in its own Relate file you can copy, archive or open read-only.
           </p>
           <div className="start__actions">
-            <a className="btn btn--yellow" href="http://127.0.0.1:8765/">Open the Local App</a>
+            <a className="btn btn--yellow" href="/">Open the App</a>
             <span className="start__hint">after running <code>start</code></span>
           </div>
         </div>
