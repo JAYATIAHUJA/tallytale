@@ -1,6 +1,4 @@
 /* Fonts are bundled (SIL OFL, see assets/fonts) so the app keeps working fully offline. */
-@font-face { font-family: "Anton"; src: url("./assets/fonts/anton-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "DM Serif Display"; src: url("./assets/fonts/dm-serif-display-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Inter Variable"; src: url("./assets/fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 
 :root {
@@ -159,7 +157,7 @@ input[aria-invalid="true"] { border-color: var(--rust); box-shadow: 0 0 0 3px va
 .form-grid fieldset { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 
 /* challenge */
-.hero-band { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; color: #fff; border-radius: 40px; padding: clamp(64px, 10vw, 132px) clamp(20px, 5vw, 64px); margin-bottom: 22px; background: #3F7BEA url("./assets/hero.webp") center 62% / cover no-repeat; }
+.hero-band { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; color: #fff; border-radius: 40px; padding: clamp(64px, 10vw, 132px) clamp(20px, 5vw, 64px); margin-bottom: 22px; background: none; }
 .hero-band::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(24 44 140 / .35), transparent 30%), radial-gradient(ellipse 60% 55% at 50% 48%, rgb(24 44 140 / .42), transparent 75%); }
 .hero-band .kicker { color: #fff; padding: 6px 14px; border-radius: 999px; background: rgb(20 30 100 / .35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); letter-spacing: .3em; }
 .hero-band h1 { font-family: var(--serif); text-transform: none; font-size: clamp(2.3rem, 6.2vw, 5.4rem); line-height: .98; letter-spacing: -.02em; max-width: 16ch; margin: 0; text-shadow: 0 4px 30px rgb(30 40 110 / .45); }
@@ -495,3 +493,118 @@ textarea.area, .area { width: 100%; min-height: 220px; font-family: var(--mono);
 .guard-score { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-bottom: .8rem; }
 .guard-score > div { display: flex; flex-direction: column; gap: .2rem; padding: .6rem; border-radius: 8px; background: rgba(0,0,0,.04); }
 .gs-num { font-size: 2rem; font-weight: 700; line-height: 1; }
+
+/* ==========================================================================
+   Design system (overrides earlier rules so every page shares one language)
+   Type: one family (Inter), sentence case, 4 sizes. Colour: ink + neutrals,
+   pink only for brand/primary actions, blue = shown/eligible, rose = held,
+   amber = stale. Surfaces: white cards, 1px border, 12px radius, soft shadow.
+   ========================================================================== */
+:root {
+  --display: var(--sans); --serif: var(--sans);
+  --radius: 14px; --radius-sm: 10px;
+  --ivory: #FAF8F9; --line: #E7E2E5; --line-2: #F3F0F2;
+  --shadow: 0 1px 2px rgb(20 18 26 / .05), 0 4px 14px rgb(20 18 26 / .04);
+  --pink: #F48FBE; --pink-tint: #FDF0F6;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 36px;
+}
+body { font-size: 15px; line-height: 1.6; }
+h1, .page > h1, .ws-title h1, .hero-band h1 {
+  font-family: var(--sans); font-weight: 800; text-transform: none; letter-spacing: -.03em;
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem); line-height: 1.1; text-shadow: none; max-width: 24ch;
+}
+h2, .scenes > h2 { font-family: var(--sans); text-transform: none; font-size: 1.2rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; }
+h3 { font-size: 1rem; }
+.kicker, .eyebrow { display: block; text-transform: none; letter-spacing: 0; font-size: .85rem; font-weight: 600; color: var(--pink-text); margin: 0 0 var(--space-2); }
+.lede { font-size: 1.05rem; max-width: 68ch; }
+.result-big, .result-mid, .facts dd, .gs-num { font-family: var(--sans); font-weight: 800; letter-spacing: -.02em; }
+.result-big { font-size: clamp(2rem, 4vw, 2.8rem); }
+.result-mid { font-size: 1.7rem; }
+.facts dd { font-size: 1.35rem; }
+.big-decision { font-size: 1.3rem; }
+
+/* shell */
+.topbar { background: rgb(255 255 255 / .92); }
+.topbar nav ul { background: transparent; padding: 0; gap: 2px; }
+.topbar nav a { padding: 7px 12px; border-radius: 8px; }
+.topbar nav a.on { background: var(--ink); color: #fff; box-shadow: none; }
+.topbar-note { border-radius: 8px; }
+.foot { margin-top: var(--space-6); padding: var(--space-5) clamp(14px, 4vw, 40px); background: var(--paper); border-top: 1px solid var(--line); border-radius: 0; }
+.foot::before { content: none; display: none; }
+.foot-fine { border-top: 0; padding-top: 0; color: var(--ink-3); }
+.page { padding-top: var(--space-6); }
+
+/* surfaces */
+.card, .panel, .bench-block, .cmp-block, .ws-left, .decision, .challenge-result, .try-mine, .three > section {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: clamp(16px, 2vw, 22px);
+}
+.three > section, .three > section:nth-child(n) { background: var(--paper); }
+.three > section:hover, .scene-list li:hover { transform: none; box-shadow: var(--shadow); }
+.try-mine { border-style: solid; }
+.scene-list li, .scene-list li:nth-child(n) { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); min-height: 0; }
+.guide, .stale-banner { border-radius: var(--radius); box-shadow: none; }
+.errorbox { border-radius: var(--radius-sm); }
+table th { background: var(--line-2); }
+
+/* decision panel: colour as a left accent, not a full tint */
+.decision { box-shadow: var(--shadow); border-left: 4px solid var(--line); }
+.decision.state-eligible, .decision.state-recorded { background: var(--paper); border-color: var(--line); border-left-color: var(--teal); box-shadow: var(--shadow); }
+.decision.state-held, .decision.state-failed { background: var(--paper); border-color: var(--line); border-left-color: var(--rust); box-shadow: var(--shadow); }
+.decision.state-stale, .decision.state-unchecked { background: var(--paper); border-color: var(--line); border-left-color: #D9B800; box-shadow: var(--shadow); }
+
+/* buttons: one primary style, no lift */
+.btn { border-radius: 10px; border-width: 1px; border-color: var(--line); padding: 8px 16px; min-height: 38px; }
+.btn:hover:not(:disabled) { transform: none; background: var(--line-2); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: none; }
+.btn.primary:hover:not(:disabled) { background: #2B2733; }
+.btn.primary.teal, .btn.primary.rust, .btn.primary.amber { box-shadow: none; }
+.btn.small { border-radius: 8px; min-height: 32px; }
+.ws-right > .btn.primary { min-height: 46px; font-size: .95rem; }
+.chip, .seg-control, .seg-control button, .lbl { border-radius: 8px; }
+.seg-control button.on, .chip.on { background: var(--ink); }
+input[type="number"], input[type="text"], input:not([type]), select, textarea { border-radius: 8px; border-width: 1px; border-color: #D6CFD4; }
+
+/* page headers: same layout everywhere, no image banners */
+.hero-band { display: block; text-align: left; color: var(--ink); background: none; padding: 0; margin: 0 0 var(--space-5); border-radius: 0; isolation: auto; overflow: visible; }
+.hero-band::before { content: none; }
+.hero-band .kicker { color: var(--pink-text); background: none; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.hero-band .lede { color: var(--ink-2); margin: var(--space-3) 0 var(--space-4); text-shadow: none; }
+.hero-band .btn.ghost { color: var(--ink); border-color: var(--line); background: var(--paper); }
+.ws-head { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.ws-title h1 { color: var(--ink); }
+.ws-head .muted { color: var(--ink-3); }
+.ws-head .btn.ghost { color: var(--ink); border-color: var(--line); background: var(--paper); }
+.ws-head .btn.ghost:hover:not(:disabled) { background: var(--line-2); border-color: var(--line); }
+.chips > div { background: var(--line-2); border-radius: 8px; }
+
+/* guard page */
+.guard .eyebrow { margin-bottom: var(--space-2); }
+.guard-grid { gap: var(--space-4); margin: var(--space-5) 0; }
+.guard .card h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-2); }
+.guard .truth { font-size: .78rem; font-weight: 500; opacity: 1; color: var(--ink-3); margin: 0; }
+.guard label { font-weight: 600; font-size: .82rem; color: var(--ink-2); }
+.guard select { min-width: 9rem; }
+.guard .tc-tools { margin-top: var(--space-4); }
+.guard-result { border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: var(--radius-sm); background: var(--paper); margin-top: var(--space-4); }
+.guard-result.blocked { border-left-color: var(--rust); }
+.guard-proof .equation { margin: var(--space-2) 0; }
+.guard-score > div { background: var(--line-2); border-radius: var(--radius-sm); }
+.gs-num { font-size: 1.8rem; }
+.guard-log li.blocked { color: var(--rust); }
+.guard .code { background: var(--ink); color: #EAE7F2; border-radius: var(--radius-sm); font-size: .78rem; }
+.guard-callout { margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); }
+.hosted-note { background: #FFF8D6; border-bottom: 1px solid #EEDC8A; color: #5A4A00; font-size: .85rem; padding: 8px clamp(14px, 4vw, 40px); }
+
+@media (max-width: 560px) {
+  .hero-band, .ws-head, .three > section, .challenge-result, .try-mine { border-radius: var(--radius); }
+  .hero-band { padding: 0; }
+  h1, .page > h1, .hero-band h1 { font-size: 1.75rem; }
+}
+.hero-example { justify-content: flex-start; margin: 0 0 var(--space-4); }
+.hx { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); }
+.hx-hidden { outline: 0; border: 1px dashed var(--rust); }
+.hx-op { color: var(--ink-3); text-shadow: none; }
+.hero-actions { justify-content: flex-start; }
+.hero-band .kicker, .kicker { letter-spacing: 0; text-transform: none; font-size: .85rem; }
+.decision-kicker, .chips dt { letter-spacing: .04em; }

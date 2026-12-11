@@ -10,6 +10,8 @@ The same engine also checks published tables (one row of groups, or two-way tabl
 
 Built for the Relate by Neo4j Hackathon. Everything runs on your machine. Nothing is uploaded.
 
+**Hosted demo:** https://tallytale.vercel.app (Vercel, Relate embedded in the serverless function). It is a shared server: data lives in `/tmp` and resets whenever the instance restarts, so use made-up numbers only. For real use, run it locally as described below.
+
 ## Survey guard (start here)
 
 Open http://127.0.0.1:8765 after `python tasks.py start` (the app opens on the guard) and press **Try the Marie attack**. The dashboard (36 invented employees) shows "Paris"; the next view, "Paris, 1 year or more", is blocked, with the subtraction that would reveal Marie and a note that a plain "at least 5 people" check would have shown it.

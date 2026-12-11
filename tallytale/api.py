@@ -49,6 +49,7 @@ def create_app(workspace_dir: Path | None = None, *, seed: bool = True, fault=No
     if seed:
         ws.ensure_templates()
 
+    hosted = os.environ.get("TALLYTALE_HOSTED") == "1"
     allowed_hosts = {"127.0.0.1", "localhost", "[::1]", "testserver"} | {
         h.strip().lower() for h in os.environ.get("TALLYTALE_ALLOWED_HOSTS", "").split(",") if h.strip()}
 
@@ -63,7 +64,10 @@ def create_app(workspace_dir: Path | None = None, *, seed: bool = True, fault=No
         # The service only answers to local host names, which blocks DNS-rebinding pages, and refuses
         # state-changing requests sent by pages from another origin (cross-site request forgery).
         host = request.headers.get("host", "")
-        if _hostname(host) not in allowed_hosts:
+        name = _hostname(host)
+        # A hosted demo (TALLYTALE_HOSTED=1) is reached through its public *.vercel.app name; DNS
+        # rebinding only matters for the local service, which keeps the strict list.
+        if name not in allowed_hosts and not (hosted and name.endswith(".vercel.app")):
             return _err(403, "HOST_NOT_ALLOWED", "This service only answers on localhost.")
         if request.method not in ("GET", "HEAD", "OPTIONS"):
             origin = request.headers.get("origin")
@@ -159,7 +163,7 @@ def create_app(workspace_dir: Path | None = None, *, seed: bool = True, fault=No
 
     @app.get("/v1/health")
     async def health():
-        return {"ok": True, "engine": ENGINE_VERSION, "relate": getattr(relate, "__version__", "1.6.0"), "workspace": wdir.name}
+        return {"ok": True, "hosted": hosted, "engine": ENGINE_VERSION, "relate": getattr(relate, "__version__", "1.6.0"), "workspace": wdir.name}
 
     @app.get("/v1/library")
     async def library():

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Wordmark } from "./components/bits";
 import { useRoute } from "./router";
 import { Benchmarks } from "./pages/Benchmarks";
@@ -23,6 +23,8 @@ export function App() {
   const head = route.path[0] || "";
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
+  const [hosted, setHosted] = useState(false);
+  useEffect(() => { fetch("/v1/health").then((r) => r.json()).then((h) => setHosted(!!h.hosted)).catch(() => {}); }, []);
   useEffect(() => {
     // Move focus to the new page on navigation so keyboard and screen-reader users land in context.
     if (first.current) { first.current = false; return; }
@@ -54,8 +56,14 @@ export function App() {
             <li><a href="/landing/" className="nav-out">About Tallytale</a></li>
           </ul>
         </nav>
-        <span className="topbar-note">Local only · Relate embedded</span>
+        <span className="topbar-note">{hosted ? "Hosted demo · Relate embedded" : "Local only · Relate embedded"}</span>
       </header>
+      {hosted && (
+        <p className="hosted-note" role="note">
+          Hosted demo: this copy runs on a shared server, its data resets often, and anything you type is sent to that server.
+          Use made-up numbers only. To check real data, run Tallytale on your own machine (<a href="https://github.com/JAYATIAHUJA/tallytale">GitHub</a>).
+        </p>
+      )}
       <main id="main" ref={main} tabIndex={-1}>{page}</main>
       <footer className="foot">
         <div className="foot-fine">
