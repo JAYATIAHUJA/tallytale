@@ -23,19 +23,16 @@ export default function Band() {
           Turn On <span className="y">Proof.</span>
         </p>
         <p className="band__copy">
-          A local review tool for anyone who publishes aggregate tables. Before a total goes out, it answers
-          with an exact range, a signed arithmetic proof, and example populations a separate checker has
-          verified.
+          Every block comes with the exact subtraction that would have leaked, so you can check the reason
+          yourself instead of trusting a black box.
         </p>
         <a className="btn btn--yellow" href="#start">Let’s Go</a>
       </div>
 
       <div className="band__right" data-reveal style={{ '--d': '.15s' }}>
-        <strong className="band__stat">Who it is for</strong>
-        <span className="band__stat-label">
-          Health departments, school districts and anyone who hides small counts but still publishes totals.
-        </span>
-        <p>Turn off guesswork. Turn on proof. Every verdict comes with the arithmetic behind it.</p>
+        <strong className="band__stat">Relate</strong>
+        <span className="band__stat-label">Embedded graph database by Neo4j</span>
+        <p>Built for HR dashboards, health departments and anyone who publishes counts.</p>
       </div>
     </section>
   )

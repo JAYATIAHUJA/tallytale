@@ -14,9 +14,8 @@ export default function Hero() {
           Tells a Tale
         </h1>
         <p className="hero__lede">
-          Hiding small groups is not enough: published totals add up, and a reader can subtract one from another to
-          recover a number you meant to hide. Tallytale checks a table or dashboard before it goes out, shows exactly
-          what a reader could work out, and proves it step by step.
+          Two “safe” numbers can name one person. Tallytale remembers every number you have shown in an embedded
+          Relate graph, and blocks the one that would give someone away.
         </p>
         <div className="hero__actions">
           <a className="btn btn--pink" href="/app#/">
@@ -26,7 +25,7 @@ export default function Hero() {
         </div>
       </div>
 
-      <a className="hero__scroll" href="#manifesto">
+      <a className="hero__scroll" href="#leak">
         <span className="mouse" aria-hidden="true">
           <span />
         </span>
@@ -41,7 +40,7 @@ export default function Hero() {
           </svg>
         </span>
         <span>
-          Runs on your machine
+          Relate by Neo4j · Local
           <br />
           Nothing is uploaded
         </span>

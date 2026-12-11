@@ -26,8 +26,11 @@ export function Benchmarks() {
   }
   return (
     <div className="page">
-      <h1>Public-data checks</h1>
-      <p className="lede">Each check builds its cases in an isolated Relate file, solves from aggregates only, rolls the transaction back, and only then compares with the official row.</p>
+      <header className="page-head">
+        <p className="eyebrow">Benchmarks &amp; limits</p>
+        <h1>What the check catches</h1>
+        <p className="lede">Runs on real public numbers compared against the official row. 48 of 48 is a pipeline test: the graph, solver, and checker agree. It is not 48 discovered breaches, and a pass is not a privacy guarantee.</p>
+      </header>
       {err && <ErrorBox title="Check failed to run" message={err} />}
       <section className="bench-block">
         <div className="section-head"><h2>48 sliding windows across the 50 states</h2><TruthLabel text="Calculated from official observations" /></div>

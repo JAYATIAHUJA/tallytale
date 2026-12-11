@@ -26,8 +26,11 @@ export function Library() {
   }
   return (
     <div className="page">
-      <h1>Cases</h1>
-      <p className="lede">Each case is its own Relate file. Fresh copies are built from immutable datasets; earlier work stays here.</p>
+      <header className="page-head">
+        <p className="eyebrow">Saved checks</p>
+        <h1>Each case is one Relate file.</h1>
+        <p className="lede">Open a case for the full review workspace: draft, severity decision, and step-by-step proof. Fresh copy keeps your earlier work.</p>
+      </header>
       <div className="table-scroll"><table className="library">
         <thead><tr><th scope="col">Case</th><th scope="col">Data</th><th scope="col">Purpose</th><th scope="col" className="num">Revision</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
         <tbody>

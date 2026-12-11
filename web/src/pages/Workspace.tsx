@@ -170,6 +170,7 @@ export function Workspace({ caseId, route }: { caseId: string; route: Route }) {
           <h1>{cs.title}</h1>
           <TruthLabel text={cs.data_label} />
         </div>
+        <p className="ws-hint">Edit the draft, then run the proof. The right panel says how much a reader could recover: a safe range, too few values, or the exact number.</p>
         <dl className="chips">
           <div><dt>Data snapshot</dt><dd>{cs.scope.snapshot}</dd></div>
           <div><dt>Published so far</dt><dd>revision {cs.revision} · {cs.ledger.length} {cs.ledger.length === 1 ? "number" : "numbers"}</dd></div>

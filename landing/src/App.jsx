@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import Nav from './components/Nav.jsx'
 import Hero from './components/Hero.jsx'
 import Band from './components/Band.jsx'
+import Leak from './components/Leak.jsx'
 import About from './components/About.jsx'
 import Scenes from './components/Scenes.jsx'
 import Split from './components/Split.jsx'
@@ -36,6 +37,7 @@ export default function App() {
       <Nav />
       <main id="main">
         <Hero />
+        <Leak />
         <Band />
         <About />
         <Scenes />

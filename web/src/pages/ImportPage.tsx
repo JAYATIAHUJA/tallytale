@@ -2,15 +2,24 @@ import { useState } from "react";
 import { api, ApiError, type ApiErrorBody, type Mode } from "../api";
 import { ErrorBox } from "../components/bits";
 import { OwnTable } from "../components/OwnTable";
+import { Playground } from "../components/Playground";
 import { DECISION_LABEL, modeText } from "../format";
 import { go } from "../router";
 
 interface FRow { id: string; left: number; right: number; mode: Mode; display: number }
 
+type Tab = "api" | "table" | "case";
+const TABS: { id: Tab; title: string; sub: string }[] = [
+  { id: "api", title: "Live API", sub: "Two calls before you serve a number" },
+  { id: "table", title: "One table", sub: "Check a table before you publish it" },
+  { id: "case", title: "Case with history", sub: "Earlier releases, partial totals, JSON" },
+];
+
 export function ImportPage() {
   const [err, setErr] = useState<ApiErrorBody | null>(null);
   const [busy, setBusy] = useState(false);
   const [drag, setDrag] = useState(false);
+  const [tab, setTab] = useState<Tab>("api");
   const [form, setForm] = useState({ scope: "my-table", unit: "people", bins: "North, Middle, South", floor: 6, complete: true,
     modes: ["exact", "nearest5", "nearest10"] as Mode[], target: 1 });
   const [rows, setRows] = useState<FRow[]>([{ id: "TOTAL", left: 0, right: 3, mode: "exact", display: 120 }]);
@@ -24,6 +33,7 @@ export function ImportPage() {
   }
   async function file(f: File | undefined) {
     if (!f) return;
+    setTab("case");
     if (f.size > 1024 * 1024) { setErr({ error: "TOO_LARGE", message: `${f.name} is ${f.size} bytes; the limit is 1 MiB.` }); return; }
     submit(await f.text());
   }
@@ -39,17 +49,34 @@ export function ImportPage() {
   }
   return (
     <div className="page">
-      <h1>Review my own case</h1>
-      <p className="lede">Bring aggregate counts only: no individual records. Files stay on this computer and are validated against the same contract the server uses.</p>
-      <section className="check-own" aria-labelledby="quick-h">
-        <div>
-          <h2 id="quick-h">Quick check: one table</h2>
-          <p className="small">Type the counts, tick the ones you would hide, and see which a reader could still work out. Use the advanced options below when earlier releases already exist or totals cover only some groups.</p>
-        </div>
+      <header className="page-head">
+        <p className="eyebrow">Integrate</p>
+        <h1>Use it with your own numbers</h1>
+        <p className="lede">Pick how your numbers reach people. Counts only. Nothing is uploaded.</p>
+      </header>
+      <div className="int-tabs" role="tablist" aria-label="Ways in">
+        {TABS.map((t, i) => (
+          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>
+            <span className="int-n">{i + 1}</span>
+            <span><strong>{t.title}</strong><small>{t.sub}</small></span>
+          </button>
+        ))}
+      </div>
+      <section className="int-panel guard-wire" hidden={tab !== "api"}>
+        <ol className="int-steps">
+          <li><strong>Create a ledger</strong><span>One per survey or dashboard, with the smallest group you allow.</span></li>
+          <li><strong>Check before you serve</strong><span>Send the member ids behind the number. Scores never leave your app.</span></li>
+          <li><strong>Serve only if <code>allowed</code></strong><span>Otherwise show "hidden". Relate stores the history in one file.</span></li>
+        </ol>
+        <h2 className="pg-title">Try the API live <span className="pg-live">real requests to this server</span></h2>
+        <Playground />
+        <p className="small pg-tip">Try: check "Paris", then "Paris, 1 year or more". The second one is refused because it would expose e12.</p>
+      </section>
+      <section className="int-panel" aria-labelledby="quick-h" hidden={tab !== "table"}>
+        <h2 id="quick-h" className="sr-only">Check one table</h2>
         <OwnTable compact />
       </section>
-      <h2 className="section-title">Advanced: earlier releases, partial totals, JSON</h2>
-      <div className="import-grid">
+      <div className="int-panel import-grid" hidden={tab !== "case"}>
         <section aria-labelledby="imp-file">
           <h2 id="imp-file">Import a JSON case</h2>
           <div className={`dropzone ${drag ? "over" : ""}`} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}

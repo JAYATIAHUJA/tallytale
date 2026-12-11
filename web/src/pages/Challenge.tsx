@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { api, ApiError, type CaseState, type Receipt } from "../api";
 import { ProofView } from "../components/ProofView";
 import { Announcer, ErrorBox, TruthLabel } from "../components/bits";
+import { ArrowRightIcon, ShieldIcon, TableIcon } from "../components/Icons";
 import { Equation } from "../components/Plain";
 import { OwnTable } from "../components/OwnTable";
+import { TableLeakDiagram } from "../components/Visuals";
 import { n, newRequestId } from "../format";
 import { go, type Route } from "../router";
 
@@ -119,26 +121,29 @@ export function Challenge({ route }: { route: Route }) {
   return (
     <div className="page challenge">
       <Announcer message={announce} />
-      <header className="hero-band">
-        <p className="kicker">When numbers reveal more than they should</p>
-        <h1>Hiding a small number doesn't hide it.</h1>
-        <p className="lede">If the total is published, anyone can subtract. Tallytale checks a table before it goes out, against everything already published, and shows exactly what a reader could work out, with a proof you can check by hand.</p>
-        <p className="guard-callout"><strong>Building a dashboard or survey tool?</strong> "Only show groups of 5 or more" can still expose one person through two allowed views. <a href="#/guard">See the survey guard</a></p>
-        <div className="hero-example" aria-label="Example: total 82 minus Grade 3 (41) minus Grade 5 (38) equals the hidden Grade 4 count, 3">
-          <span className="hx"><b>82</b><small>Total</small></span><span className="hx-op">−</span>
-          <span className="hx"><b>41</b><small>Grade 3</small></span><span className="hx-op">−</span>
-          <span className="hx"><b>38</b><small>Grade 5</small></span><span className="hx-op">=</span>
-          <span className="hx hx-hidden"><b>3</b><small>Grade 4 (hidden)</small></span>
+      <header className="table-hero card">
+        <div className="th-copy">
+          <p className="kicker">Table disclosure checks · Relate embedded</p>
+          <h1>Hiding a small number doesn't hide it.</h1>
+          <p className="lede">If the total is published, anyone can subtract. Tallytale checks your table against every published total and proves exactly what a reader can still recover.</p>
+          <div className="row gap wrap hero-actions">
+            <a className="btn primary" href="#check" onClick={(e) => { e.preventDefault(); document.getElementById("check")?.scrollIntoView({ behavior: "smooth" }); }}>
+              <TableIcon size={15} /> Check your own table
+            </a>
+            <a className="btn ghost" href="#census" onClick={(e) => { e.preventDefault(); document.getElementById("census")?.scrollIntoView({ behavior: "smooth" }); }}>
+              See it on real Census data <ArrowRightIcon size={14} />
+            </a>
+          </div>
+          <p className="th-note">
+            <ShieldIcon size={14} /> Building a live dashboard or survey tool? <a href="#/guard">See the survey guard</a>
+          </p>
         </div>
-        <div className="row gap wrap hero-actions">
-          <a className="btn primary" href="#check" onClick={(e) => { e.preventDefault(); document.getElementById("check")?.scrollIntoView({ behavior: "smooth" }); }}>Check your own table</a>
-          <a className="btn ghost" href="#census" onClick={(e) => { e.preventDefault(); document.getElementById("census")?.scrollIntoView({ behavior: "smooth" }); }}>See it on real Census data</a>
-        </div>
+        <TableLeakDiagram />
       </header>
       <section className="check-own" id="check" aria-labelledby="check-h">
         <div>
           <h2 id="check-h">Check your own table</h2>
-          <p className="small">Type the counts you plan to publish and tick the ones you would hide. Tallytale tells you which hidden counts a reader could still work out, and suggests what else to hide. Counts only, never individual records, and nothing leaves this computer.</p>
+          <p className="small">Type your counts, tick the ones you hide, and see what a reader could still work out. Nothing leaves this computer.</p>
         </div>
         <OwnTable />
       </section>
@@ -155,13 +160,13 @@ export function Challenge({ route }: { route: Route }) {
         </section>
         <section aria-labelledby="k2">
           <h2 id="k2">What the solver is not given</h2>
-          <p>Puerto Rico's own row (cell B57). It is public, so this is a drill with a known answer, not a discovery. The solver gets only the two totals; a separate checker opens B57 afterwards.</p>
-          <p className="muted small">The Census Bureau publishes this value and does not endorse this app. To test numbers nobody prepared, use "Check your own table" above.</p>
+          <p>Puerto Rico's own row (cell B57). It is public, so the answer can be checked afterwards.</p>
+          <p className="muted small">The Census Bureau does not endorse this app.</p>
           <TruthLabel text="Simulated review" />
         </section>
         <section aria-labelledby="k3">
           <h2 id="k3">How to test it</h2>
-          <p>Run the proof, then reveal the official row and compare. The answer comes from rows stored in a Relate graph file and a signed shortest-path calculation.</p>
+          <p>Run the proof on the Relate graph, then reveal the official row and compare.</p>
           <div className="row gap wrap">
             <button className="btn primary" onClick={runProof} disabled={!cs || !!busy}>{busy === "proof" ? "Querying the graph…" : "Run the proof"}</button>
             <button className="btn ghost" onClick={() => go("/import")}>Advanced import</button>
@@ -203,7 +208,8 @@ export function Challenge({ route }: { route: Route }) {
         </section>
       )}
       <section className="scenes" aria-labelledby="scenes-h">
-        <h2 id="scenes-h">Guided demo</h2>
+        <h2 id="scenes-h">More proof on real numbers</h2>
+        <p className="small muted">Four short scenes. New here? <a href="#/">Watch the survey guard first</a>.</p>
         <ol className="scene-list">
           {SCENES.map((s) => (
             <li key={s.k}>

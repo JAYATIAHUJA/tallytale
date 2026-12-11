@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { ApiError } from "../api";
 import { ErrorBox } from "../components/bits";
+import { CheckIcon, CopyIcon, PlayIcon } from "../components/Icons";
+import { SurveyLeakDiagram } from "../components/Visuals";
 
 interface Term { answer: number | "this"; sign: number | string; label: string }
 interface Exposed { members: string[]; names?: string[]; terms: Term[] }
@@ -22,6 +24,12 @@ async function post<T>(url: string, body?: unknown): Promise<T> {
 
 function sign(s: number | string) { return s === 1 ? "+" : s === -1 ? "−" : ` ${s} ×`; }
 
+const CURL_SNIPPET = `curl -s -X POST http://127.0.0.1:8765/v1/guard/ledgers -H "Content-Type: application/json" \\
+  -d '{"id": "hr-survey", "min_group": 5}'
+curl -s -X POST http://127.0.0.1:8765/v1/guard/ledgers/hr-survey/check -H "Content-Type: application/json" \\
+  -d '{"members": ["e01","e02","e03","e04","e05","e06"], "label": "Paris"}'
+# -> {"allowed": true, "recorded_as": 1, ...}   later: {"allowed": false, "reason": "DIFFERENCING", "exposed": [...]}`;
+
 export function Guard() {
   const [info, setInfo] = useState<Info | null>(null);
   const [office, setOffice] = useState("Paris");
@@ -30,6 +38,7 @@ export function Guard() {
   const [log, setLog] = useState<Answer[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => { fetch("/v1/guard/demo").then((r) => r.json()).then(setInfo).catch(() => setErr("The local Tallytale service is not reachable.")); }, []);
 
@@ -49,27 +58,29 @@ export function Guard() {
     await ask({ office: "Paris", team: "Any", tenure: "Any" });
     setTenure("1 year or more");
     await ask({ office: "Paris", team: "Any", tenure: "1 year or more" });
+    document.getElementById("live-dash")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  async function copySnippet() {
+    try { await navigator.clipboard.writeText(CURL_SNIPPET); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* ignore */ }
   }
 
   const cur = log[0];
   const leakedByPlainRule = new Set(log.filter((a) => a.reason === "DIFFERENCING" && a.naive_threshold_would_show).flatMap((a) => a.exposed.flatMap((x) => x.members)));
   const k = info?.min_group ?? 5;
+
   return (
     <div className="page guard">
       <header className="page-head">
-        <p className="eyebrow">Survey guard</p>
-        <h1>Stop your dashboard from giving one person away.</h1>
-        <p className="lede">The usual rule, "only show a group of at least {k} people", stops a single view from being too small. It does not stop a reader from subtracting two allowed views to recover the one person left over. This guard keeps a ledger of every group already shown and blocks the next view when it would complete that subtraction.</p>
+        <p className="eyebrow">Survey guard · Relate by Neo4j</p>
+        <h1>Two allowed views can name one person.</h1>
+        <p className="lede">A plain "at least {k} people" rule checks each view alone. Tallytale tracks every shown group in an embedded Relate graph and blocks the subtraction before it exposes someone.</p>
       </header>
-      <ol className="how-strip">
-        <li><strong>The problem</strong>Paris has 12 people, so "Paris" may be shown. "Paris, joined this year" has 1, so it is hidden. But "Paris, 1 year or more" has 11 and passes the rule, and 12 − 11 is that one person's answer.</li>
-        <li><strong>What the guard does</strong>It remembers every group already shown, stored as who-was-in-what in a Relate graph, and checks each new view against the whole history, not just the {k}-person rule.</li>
-        <li><strong>Try it in 10 seconds</strong>Press "Try the Marie attack" below. Both views look harmless; the second is blocked, with the subtraction spelled out.</li>
-      </ol>
 
-      <div className="guard-grid">
+      <SurveyLeakDiagram minGroup={k} onTryAttack={attack} />
+
+      <div className="guard-grid" id="live-dash">
         <section className="card guard-dash" aria-label="Survey dashboard">
-          <h2>Engagement survey dashboard <span className="truth">synthetic data, {info?.people ?? 36} invented employees</span></h2>
+          <h2>Engagement survey dashboard <span className="truth">synthetic data · {info?.people ?? 36} invented employees</span></h2>
           <p className="small muted">Question: {info?.question ?? "I feel safe raising concerns with my manager (1-5)"}</p>
           <div className="row gap wrap">
             <label>Office<select value={office} onChange={(e) => setOffice(e.target.value)}>{(info?.offices ?? ["Any"]).map((o) => <option key={o}>{o}</option>)}</select></label>
@@ -78,13 +89,13 @@ export function Guard() {
           </div>
           <div className="row gap wrap tc-tools">
             <button className="btn primary" disabled={busy} onClick={() => ask()}>Show results</button>
-            <button className="btn" disabled={busy} onClick={attack}>Try the Marie attack</button>
+            <button className="btn pink-soft" disabled={busy} onClick={attack}><PlayIcon size={13} /> Try the Marie attack</button>
             <button className="btn ghost small" disabled={busy} onClick={reset}>Reset the ledger</button>
           </div>
           {err && <ErrorBox title="Something went wrong" message={err} />}
 
           {cur && (
-            <div className={`guard-result ${cur.allowed ? "ok" : "blocked"}`} aria-live="polite">
+            <div key={log.length} className={`guard-result pop-in ${cur.allowed ? "ok" : "blocked"}`} aria-live="polite">
               <p className="small muted">{cur.label} · {cur.size} people</p>
               {cur.allowed ? (
                 <>
@@ -113,10 +124,10 @@ export function Guard() {
 
         <section className="card guard-ledger" aria-label="Answers already shown">
           <div className="guard-score" aria-label="Session score">
-            <div><span className="gs-num hold-text">{leakedByPlainRule.size}</span><span className="small">{leakedByPlainRule.size === 1 ? "person" : "people"} a plain "at least {k}" rule would have exposed this session</span></div>
-            <div><span className="gs-num ok-text">0</span><span className="small">exposed with the guard</span></div>
+            <div className="score-bad"><span className="gs-num hold-text">{leakedByPlainRule.size}</span><span className="small">{leakedByPlainRule.size === 1 ? "person" : "people"} a plain "at least {k}" rule would have exposed this session</span></div>
+            <div className="score-ok"><span className="gs-num ok-text">0</span><span className="small">exposed with the guard</span></div>
           </div>
-          <p className="small"><strong>Try to break it:</strong> pick any filters you like. Views that would let you subtract your way down to fewer than {k} people are blocked, including chains of three or more.</p>
+          <p className="small"><strong>Try to break it:</strong> pick any filters you like. Views that let you subtract down to fewer than {k} people are blocked — including chains of three or more.</p>
           <h2>Ledger: what has already been shown</h2>
           {log.length === 0 ? <p className="small muted">Nothing shown yet. Press "Try the Marie attack" or pick filters.</p> : (
             <ol className="guard-log" reversed>
@@ -127,20 +138,25 @@ export function Guard() {
               ))}
             </ol>
           )}
-          <p className="small">The guard never sees survey answers. It stores only who was in each group that was shown: <code>(:Answer)-[:INCLUDES]-&gt;(:Member)</code>.</p>
+          <p className="small muted">The guard never sees survey answers. Each shown view is stored in Relate as <code>(:Answer)-[:INCLUDES]-&gt;(:Member)</code>. Blocked views are never written.</p>
         </section>
       </div>
 
-      <details className="card guard-dev">
-        <summary><h2>Put it in front of your own endpoint</h2></summary>
-        <p className="small">Before returning any aggregate, send the member IDs of the group (not the values). Serve the number only if <code>allowed</code> is true.</p>
-        <pre className="code">{`curl -s -X POST http://127.0.0.1:8765/v1/guard/ledgers -H "Content-Type: application/json" \\
-  -d '{"id": "hr-survey", "min_group": 5}'
-curl -s -X POST http://127.0.0.1:8765/v1/guard/ledgers/hr-survey/check -H "Content-Type: application/json" \\
-  -d '{"members": ["e01","e02","e03","e04","e05","e06"], "label": "Paris"}'
-# -> {"allowed": true, "recorded_as": 1, ...}   later: {"allowed": false, "reason": "DIFFERENCING", "exposed": [...]}`}</pre>
-        <p className="small muted">What this checks: whether adding and subtracting totals already shown pins down the total of any group under the minimum. It does not cover free-text comments, timing, outside knowledge, or values pinned by their limits (an average of exactly 5.0 on a 1–5 scale means everyone answered 5).</p>
-      </details>
+      <section className="card guard-wire" id="wire">
+        <div className="section-head">
+          <h2>Put it in front of your own endpoint</h2>
+          <button type="button" className="btn ghost small" onClick={copySnippet}>
+            {copied ? <><CheckIcon size={14} /> Copied</> : <><CopyIcon size={14} /> Copy curl</>}
+          </button>
+        </div>
+        <ol className="how-strip wire-steps">
+          <li><strong>Create one ledger</strong>One Relate file per survey. Set the smallest group size you allow.</li>
+          <li><strong>Check before serving</strong>Send the member IDs of the group — never raw scores — before every aggregate.</li>
+          <li><strong>Serve only if allowed</strong>If <code>allowed</code> is false, withhold the number and log the exact subtraction returned.</li>
+        </ol>
+        <pre className="code">{CURL_SNIPPET}</pre>
+        <p className="small muted">Checks aggregate subtraction over shown groups. Does not cover free-text comments, timing, outside knowledge, or boundary values (e.g. a 5.0 average). <a href="#/import">Checking a static table instead?</a></p>
+      </section>
     </div>
   );
 }

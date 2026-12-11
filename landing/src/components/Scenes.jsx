@@ -1,27 +1,27 @@
 const SCENES = [
   {
     tone: 'pink',
-    title: 'Two official totals, a known answer',
-    text: 'The 2020 Census prints a total for the 50 states and DC, and one that adds Puerto Rico. From those two cells alone, Tallytale derives Puerto Rico’s row. A separate checker opens the real row: equal.',
-    figure: '3,285,874',
+    title: 'Live survey guard',
+    text: 'Ask for “Paris”, then “Paris, 1 year or more”. Watch the second view get refused, with the subtraction that would have named Marie.',
+    figure: '12 − 11 = 1',
   },
   {
     tone: 'blue',
-    title: 'Two reviewers, one ledger',
-    text: 'Two tabs work on the Pacific states. When one records a draft, the other’s preview expires on the spot, and rechecking pins Oregon at an exact value.',
-    figure: '4,237,256',
+    title: 'Real Census data',
+    text: 'Two official 2020 totals. Tallytale works out Puerto Rico’s held-out row from the graph alone, then checks it against the source.',
+    figure: '3,285,874',
   },
   {
     tone: 'yellow',
-    title: 'Same printed answer, different information',
-    text: 'Rounded to the nearest 5 or nearest 10, the draft prints the same total. With history on record, one leaves 5 possible values and is held. The other leaves 10.',
+    title: 'How bad is the leak?',
+    text: 'Rounding to the nearest 5 leaves 5 possible values. Nearest 10 leaves 10. Tallytale shows which one is too few.',
     figure: '5 vs 10',
   },
   {
     tone: 'sky',
-    title: 'Another domain entirely',
-    text: 'The same solver on NASA eclipse counts per century. Two drafts force the 1701–1800 count through a five-step signed path you can follow by hand.',
-    figure: '251',
+    title: 'Your own table',
+    text: 'Type your counts, tick what you hide, and see which hidden cells a reader can still recover, plus what else to hide.',
+    figure: '82 − 41 − 38',
   },
 ]
 
@@ -30,13 +30,12 @@ export default function Scenes() {
     <section className="how" id="how" aria-labelledby="how-title">
       <div className="how__head">
         <h2 className="how__title" id="how-title" data-reveal>
-          Four scenes.
+          Four demos.
           <br />
           <span className="p">Two minutes.</span>
         </h2>
         <p className="how__intro" data-reveal style={{ '--d': '.1s' }}>
-          Start with your own table, then see the same check on real numbers from pinned official sources. Each
-          scene ends in a range, a proof, and a verdict a person can recheck without trusting the software.
+          Each one ends in a verdict and a proof you can recheck by hand.
         </p>
       </div>
 

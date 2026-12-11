@@ -13,10 +13,12 @@ export default function Split() {
       <div className="split__card" data-reveal>
         <div className="split__left">
           <img src={rider} alt="" className="split__icon" loading="lazy" width="1000" height="908" />
-          <p>
-            We don’t believe in suppress-and-hope — we believe in honest arithmetic. Every range comes with full
-            example populations, rebuilt and rechecked by independent code.
-          </p>
+          <p>Put it in front of any dashboard. Send member IDs, never scores. Serve the number only when it says yes.</p>
+          <pre className="split__code" aria-label="Example API call">
+            <span className="c1">POST</span> /v1/guard/ledgers/hr/check{'\n'}
+            {'{'}"members": ["e01", …, "e11"]{'}'}{'\n'}
+            <span className="c2">→ allowed: false · DIFFERENCING</span>
+          </pre>
           <a className="btn btn--hotpink" href="#start">Let’s Go</a>
         </div>
         <div className="split__right">
