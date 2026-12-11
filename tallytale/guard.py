@@ -181,6 +181,21 @@ def _read(path: Path) -> dict:
             "includes_read": len(rows), "read_ms": round(ms, 2)}
 
 
+def graph(wdir: Path, lid: str) -> dict:
+    """Nodes and INCLUDES edges of a ledger, read with Cypher, plus the member classes the solver works on."""
+    path = _path(wdir, lid)
+    if not path.exists():
+        return {"id": lid, "min_group": None, "answers": [], "members": [], "edges": [], "classes": [], "query": ANSWER_READ, "read_ms": 0}
+    with _lock(path):
+        g = _read(path)
+    edges = [[a["n"], m] for a, grp in zip(g["answers"], g["groups"]) for m in sorted(grp)]
+    classes = [{"members": sorted(ms), "views": [g["answers"][j]["n"] for j in key]} for ms, key in _cells(g["groups"])]
+    return {"id": lid, "min_group": g["min_group"], "file": f"workspace/guard/{lid}.rl",
+            "answers": [{"n": a["n"], "label": a["label"], "size": a["size"]} for a in g["answers"]],
+            "members": sorted(set().union(*g["groups"])) if g["groups"] else [], "edges": edges, "classes": classes,
+            "query": ANSWER_READ, "read_ms": g["read_ms"]}
+
+
 def get_ledger(wdir: Path, lid: str) -> dict:
     path = _path(wdir, lid)
     if not path.exists():

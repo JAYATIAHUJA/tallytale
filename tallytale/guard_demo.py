@@ -62,6 +62,28 @@ def _select(office: str, team: str, tenure: str) -> list[dict]:
     return [p for p in PEOPLE if ok(p)]
 
 
+def _alternatives(wdir: Path, office: str, team: str, tenure: str) -> list[dict]:
+    """Broader views (one filter relaxed) that would be allowed right now. Dry runs: nothing is recorded."""
+    tries = []
+    if tenure != "Any":
+        tries.append((office, team, "Any"))
+    if team != "Any":
+        tries.append((office, "Any", tenure))
+    if office != "Any":
+        tries.append(("Any", team, tenure))
+    out = []
+    shown = set(guard._read(Path(wdir) / "guard" / f"{LEDGER}.rl")["groups"])
+    for o, t, n in tries:
+        group = _select(o, t, n)
+        if len(group) < MIN_GROUP or frozenset(p["id"] for p in group) in shown:
+            continue
+        r = guard.check(wdir, LEDGER, {"members": [p["id"] for p in group], "commit": False})
+        if r["allowed"]:
+            parts = [x for x in (o if o != "Any" else "", t if t != "Any" else "", n if n != "Any" else "") if x]
+            out.append({"office": o, "team": t, "tenure": n, "label": ", ".join(parts) or "Everyone", "size": len(group)})
+    return out
+
+
 def ask(wdir: Path, doc) -> dict:
     if not isinstance(doc, dict):
         raise ValidationFailure("INVALID", [{"path": "/", "message": "must be an object"}])
@@ -78,6 +100,7 @@ def ask(wdir: Path, doc) -> dict:
     res["naive_threshold_would_show"] = len(group) >= MIN_GROUP
     if res["allowed"] and group:
         res["average"] = round(sum(p["score"] for p in group) / len(group), 2)
+    res["suggestions"] = [] if res["allowed"] else _alternatives(wdir, office, team, tenure)
     for f in res["exposed"]:
         f["names"] = [BY_ID[m]["name"] + f" ({BY_ID[m]['office']}, {BY_ID[m]['team']}, {BY_ID[m]['tenure']})" if m in BY_ID else m for m in f["members"]]
     return res

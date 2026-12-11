@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ApiError } from "../api";
 import { CheckIcon, CopyIcon, PlayIcon } from "./Icons";
+import { LedgerGraph } from "./LedgerGraph";
 
 const LEDGER = "playground";
 const PEOPLE = Array.from({ length: 12 }, (_, i) => `e${String(i + 1).padStart(2, "0")}`);
@@ -31,6 +32,7 @@ export function Playground() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [gen, setGen] = useState(0);
 
   const body = { members: picked, label };
   const curl = `curl -X POST http://127.0.0.1:8765/v1/guard/ledgers/${LEDGER}/check \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(body)}'`;
@@ -39,7 +41,7 @@ export function Playground() {
     setBusy(true); setErr("");
     try {
       const r = await post("/v1/guard/ledgers", { id: LEDGER, title: "API playground", min_group: k, replace: true });
-      setRaw(JSON.stringify(r, null, 2)); setReady(true); setShown([]); setRes(null);
+      setRaw(JSON.stringify(r, null, 2)); setReady(true); setShown([]); setRes(null); setGen((x) => x + 1);
     } catch (e) { setErr(e instanceof ApiError ? e.body.message : String(e)); }
     finally { setBusy(false); }
   }
@@ -132,6 +134,12 @@ export function Playground() {
           <pre className="pg-resp">{err ? `Error: ${err}` : raw || "// Create a ledger to start"}</pre>
         </div>
       </div>
+      {ready && (
+        <div className="pg-graph">
+          <LedgerGraph ledger={LEDGER} version={gen * 100 + shown.length} exposed={[...exposed]}
+            blocked={res && !res.allowed && res.reason === "DIFFERENCING" ? label : null} />
+        </div>
+      )}
     </div>
   );
 }

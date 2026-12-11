@@ -143,6 +143,10 @@ def create_app(workspace_dir: Path | None = None, *, seed: bool = True, fault=No
     async def guard_get(lid: str):
         return await call(guard.get_ledger, wdir, lid)
 
+    @app.get("/v1/guard/ledgers/{lid}/graph")
+    async def guard_graph(lid: str):
+        return await call(guard.graph, wdir, lid)
+
     @app.post("/v1/guard/ledgers/{lid}/check")
     async def guard_check(lid: str, request: Request):
         doc = await body(request)

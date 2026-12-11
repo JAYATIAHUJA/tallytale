@@ -35,6 +35,8 @@ flowchart LR
 - It never sees the values being averaged, only **who** is in each group.
 - It catches chains of 3 or more views, not only pairs.
 - Every block comes with the exact subtraction, so a person can check it by hand.
+- Every block also suggests a **safe broader view** (for example "1 year or more" across all offices) that can be shown right now.
+- The **live graph** on the survey guard page redraws the Relate ledger after every check: Answer nodes, Member nodes, `INCLUDES` edges, the blocked view marked "never written", and the exposed person highlighted.
 
 ## Lifecycle of a view
 
@@ -78,9 +80,40 @@ curl -X POST http://127.0.0.1:8765/v1/guard/ledgers/hr/check \
   -H "Content-Type: application/json" -d '{"members":["e01","e02","..."],"label":"Paris"}'
 ```
 
-The app's **Integrate** tab has a live playground for these calls.
+The app's **Integrate** tab has a live playground for these calls, with the ledger graph drawn under it.
 
-## Why Relate
+To get the graph itself: `GET /v1/guard/ledgers/<id>/graph` returns the nodes, edges and member classes, read from the `.rl` file with Cypher.
+
+## How we use Relate, and why
+
+**Mode: single file, embedded and persistent.** Each ledger is one Relate file, opened in-process with `relate.connect(path)`. There is no server, nothing in memory only, and no directory store.
+
+| Where | File | What is in it |
+|---|---|---|
+| Survey guard | `workspace/guard/<ledger>.rl` | `(:Ledger)`, `(:Answer)-[:INCLUDES]->(:Member)` |
+| Table checks | `workspace/tables/table-<id>.rl` | rows and columns, `SHOWN` / `HIDDEN` cells |
+| Release review | `workspace/cases/<case>.rl` | releases, rows, signed `LIMIT` constraints, decisions |
+
+Why a single file:
+- **It is an audit trail.** Whoever owns a dashboard can hand over one file that proves what was shown and when.
+- **Isolation.** Every survey or table has its own store, so one customer's members never mix with another's.
+- **Runs anywhere.** Laptops, a serverless function, or offline, with no database to operate.
+
+### Inspect the committed graphs
+
+Two Relate stores are committed so you can open them without running the app:
+
+```bash
+# The Marie attack: "Paris" was recorded, "Paris, 1 year or more" was blocked and never written
+python tasks.py inspect demo/guard-marie.rl --query "MATCH (a:Answer)-[:INCLUDES]->(m:Member) RETURN a.label AS view, count(m) AS members"
+
+# A release-review case with its constraint graph
+python tasks.py inspect demo/review.rl
+```
+
+`demo/guard-marie.rl` returns one row, `Paris | 12`. The blocked view is not in the graph.
+
+### Graph model
 
 ```mermaid
 erDiagram

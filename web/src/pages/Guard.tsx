@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { ApiError } from "../api";
 import { ErrorBox } from "../components/bits";
 import { CheckIcon, CopyIcon, PlayIcon } from "../components/Icons";
+import { LedgerGraph } from "../components/LedgerGraph";
 import { SurveyLeakDiagram } from "../components/Visuals";
 
 interface Term { answer: number | "this"; sign: number | string; label: string }
 interface Exposed { members: string[]; names?: string[]; terms: Term[] }
 interface Answer {
   label: string; size: number; min_group: number; allowed: boolean; reason: "OK" | "EMPTY" | "TOO_SMALL" | "DIFFERENCING";
-  average?: number; exposed: Exposed[]; recorded_as: number | null; naive_threshold_would_show: boolean;
+  average?: number; exposed: Exposed[]; suggestions?: { office: string; team: string; tenure: string; label: string; size: number }[]; recorded_as: number | null; naive_threshold_would_show: boolean;
   graph: { answers_read: number; includes_read: number; read_ms: number; solve_ms: number; query: string };
 }
 interface Info { min_group: number; people: number; offices: string[]; teams: string[]; tenures: string[]; question: string }
@@ -67,6 +68,8 @@ export function Guard() {
   const cur = log[0];
   const leakedByPlainRule = new Set(log.filter((a) => a.reason === "DIFFERENCING" && a.naive_threshold_would_show).flatMap((a) => a.exposed.flatMap((x) => x.members)));
   const k = info?.min_group ?? 5;
+  const names: Record<string, string> = {};
+  log.forEach((a) => a.exposed.forEach((x) => x.members.forEach((m, i) => { if (x.names?.[i]) names[m] = x.names[i].split(" (")[0]; })));
 
   return (
     <div className="page guard">
@@ -114,6 +117,17 @@ export function Guard() {
                         {" "}= <strong className="hold-text">{(x.names ?? x.members).join(", ")}</strong></p>
                     </div>
                   ))}
+                  {cur.suggestions && cur.suggestions.length > 0 && (
+                    <div className="guard-suggest">
+                      <span className="small">Safe instead:</span>
+                      {cur.suggestions.map((s) => (
+                        <button key={s.label} type="button" className="chip-btn" disabled={busy}
+                          onClick={() => { setOffice(s.office); setTeam(s.team); setTenure(s.tenure); ask({ office: s.office, team: s.team, tenure: s.tenure }); }}>
+                          Show “{s.label}” · {s.size}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {cur.naive_threshold_would_show && <p className="small"><strong>A plain "at least {k} people" check would have shown this.</strong> The group has {cur.size} people.</p>}
                 </>
               )}
@@ -141,6 +155,18 @@ export function Guard() {
           <p className="small muted">The guard never sees survey answers. Each shown view is stored in Relate as <code>(:Answer)-[:INCLUDES]-&gt;(:Member)</code>. Blocked views are never written.</p>
         </section>
       </div>
+
+      <section className="card guard-graph" aria-labelledby="graph-h">
+        <div className="section-head">
+          <div>
+            <h2 id="graph-h">The Relate graph behind this dashboard</h2>
+            <p className="small muted">Read live from <code>workspace/guard/survey-demo.rl</code> after every check. Hover a view to see who it includes.</p>
+          </div>
+        </div>
+        <LedgerGraph ledger="survey-demo" version={log.length} names={names}
+          exposed={cur && !cur.allowed ? cur.exposed.flatMap((x) => x.members) : []}
+          blocked={cur && cur.reason === "DIFFERENCING" ? cur.label : null} />
+      </section>
 
       <section className="card guard-wire" id="wire">
         <div className="section-head">

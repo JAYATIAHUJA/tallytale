@@ -1,4 +1,4 @@
-/* Fonts are bundled (SIL OFL, see assets/fonts) so the app keeps working fully offline. */
+﻿/* Fonts are bundled (SIL OFL, see assets/fonts) so the app keeps working fully offline. */
 @font-face { font-family: "Inter Variable"; src: url("./assets/fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 
 :root {
@@ -1002,3 +1002,40 @@ h2 { letter-spacing: -.015em; }
 .pg-code pre { margin: 0; padding: 12px 14px; color: #E9E6F0; font-size: .76rem; line-height: 1.55; white-space: pre-wrap; word-break: break-all; max-height: 260px; overflow: auto; }
 .pg-tip { margin-top: 16px; color: var(--ink-3); }
 @media (max-width: 860px) { .pg { grid-template-columns: 1fr; } .pg-people { grid-template-columns: repeat(4, 1fr); } .pg-hist-row { grid-template-columns: 1fr 5rem 2rem; } }
+
+/* Live Relate graph */
+.guard-graph { padding: clamp(20px, 3vw, 32px); }
+.guard-graph .section-head { margin-bottom: 12px; }
+.guard-graph h2 { margin: 0 0 4px; }
+.pg-graph { grid-column: 1 / -1; padding-top: 8px; }
+.lg { margin: 0; }
+.lg-empty { padding: 32px; text-align: center; color: var(--ink-3); font-size: .9rem; }
+.lg-svg { width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+.lg-col { font-size: 10px; font-weight: 700; letter-spacing: .06em; fill: var(--ink-3); font-family: ui-monospace, monospace; }
+.lg-edge { fill: none; stroke: #C9D7F2; stroke-width: 1.1; stroke-dasharray: 400; stroke-dashoffset: 400; animation: lgDraw .9s var(--ease) forwards; transition: stroke .2s ease, opacity .2s ease, stroke-width .2s ease; }
+.lg-edge.dim { opacity: .12; }
+.lg-edge.hot { stroke: var(--ink); stroke-width: 1.6; }
+.lg-answer { cursor: default; animation: lgFade .4s ease both; }
+.lg-answer rect { fill: var(--ink); transition: fill .2s ease; }
+.lg-answer:hover rect { fill: #3F86F4; }
+.lg-a-n { font-size: 10px; font-weight: 800; fill: var(--pink); }
+.lg-a-t { font-size: 11px; font-weight: 600; fill: #fff; }
+.lg-a-s { font-size: 11px; font-weight: 800; fill: rgb(255 255 255 / .7); }
+.lg-blocked { animation: lgFade .4s ease both; }
+.lg-blocked rect { fill: var(--rust-bg); stroke: var(--rust); stroke-dasharray: 5 4; stroke-width: 1.4; }
+.lg-blocked text { font-size: 11px; font-weight: 700; fill: var(--rust); }
+.lg-blocked .lg-blocked-note { font-size: 10px; font-weight: 600; fill: var(--ink-3); }
+.lg-member circle { stroke: #fff; stroke-width: 2; transition: opacity .2s ease, transform .3s var(--ease); transform-box: fill-box; transform-origin: center; }
+.lg-member.dim { opacity: .2; }
+.lg-member.risky circle { stroke: var(--rust); stroke-dasharray: 3 2; }
+.lg-member.exposed circle { fill: var(--rust); stroke: #fff; animation: lgPulse 1.3s ease-in-out infinite; }
+.lg-member.exposed .lg-m-t { fill: var(--rust); font-weight: 800; }
+.lg-m-t { font-size: 8.5px; fill: var(--ink-3); font-family: ui-monospace, monospace; }
+.lg-cap { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .82rem; color: var(--ink-3); }
+.lg-cap b { color: var(--ink); }
+.lg-cap code { font-size: .74rem; word-break: break-all; }
+.guard-suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+@keyframes lgFade { from { opacity: 0; } }
+@keyframes lgDraw { to { stroke-dashoffset: 0; } }
+@keyframes lgPulse { 50% { transform: scale(1.3); } }
+@media (prefers-reduced-motion: reduce) { .lg-edge, .lg-answer, .lg-blocked, .lg-member.exposed circle { animation: none; stroke-dashoffset: 0; } }
