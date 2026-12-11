@@ -4,7 +4,9 @@
 
 [Live demo](https://tallytale.vercel.app) · [Open the app](https://tallytale.vercel.app/app) · Built for the Relate by Neo4j Hackathon
 
-![Survey guard](docs/screenshots/1440x900-guard.png)
+![Survey guard blocks the Marie attack and the live Relate graph shows the blocked view was never written](docs/screenshots/readme-guard-blocked.png)
+
+*The second view is blocked with the subtraction that would name Marie, a safe alternative is offered, and the Relate graph below shows "Paris" recorded and the blocked view never written.*
 
 ## The problem
 
@@ -113,6 +115,25 @@ python tasks.py inspect demo/review.rl
 
 `demo/guard-marie.rl` returns one row, `Paris | 12`. The blocked view is not in the graph.
 
+More queries to try on it:
+
+```bash
+# Every node label and how many there are
+python tasks.py inspect demo/guard-marie.rl --query "MATCH (n) RETURN labels(n) AS label, count(*) AS nodes"
+
+# Who is in the recorded view (Marie is e01 in the demo data)
+python tasks.py inspect demo/guard-marie.rl --query "MATCH (a:Answer {label: 'Paris'})-[:INCLUDES]->(m:Member) RETURN m.id ORDER BY m.id"
+
+# The ledger's rule
+python tasks.py inspect demo/guard-marie.rl --query "MATCH (l:Ledger) RETURN l.title, l.min_group"
+```
+
+The same graph over HTTP while the app is running:
+
+```bash
+curl http://127.0.0.1:8765/v1/guard/ledgers/survey-demo/graph
+```
+
 ### Graph model
 
 ```mermaid
@@ -134,6 +155,14 @@ erDiagram
 - **Transactions:** a blocked view is never written; previews in table cases run inside a transaction and roll back.
 
 Published tables use the same idea: totals become signed `LIMIT` relationships between boundaries, and what a reader can infer is a shortest signed path. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Screenshots
+
+| Live API playground + graph | Landing: how a leak happens |
+|---|---|
+| ![API playground: the second call returns DIFFERENCING and e12 lights up in the graph](docs/screenshots/readme-playground.png) | ![Landing walkthrough: 12 − 11 = Marie](docs/screenshots/readme-landing-leak.png) |
+| **First-visit tour** | **Real data: two Census totals reveal a held-out row** |
+| ![Onboarding tour, step 1](docs/screenshots/readme-onboarding.png) | ![Census proof](docs/screenshots/scene1-challenge.png) |
 
 ## Also in the app
 
