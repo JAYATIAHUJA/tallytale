@@ -283,6 +283,8 @@ def create_app(workspace_dir: Path | None = None, *, seed: bool = True, fault=No
         async def spa(path: str):
             if path.startswith("v1/"):
                 return _err(404, "NOT_FOUND", "unknown API route")
+            if hosted and path == "" and (LANDING / "index.html").exists():
+                return FileResponse(LANDING / "index.html")
             f = (DIST / path).resolve()
             if path and f.is_file() and DIST.resolve() in f.parents:
                 return FileResponse(f)

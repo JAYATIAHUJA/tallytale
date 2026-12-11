@@ -20,10 +20,10 @@ export default function Hero() {
           Relate graph, and blocks the view that completes the subtraction. It also checks published tables.
         </p>
         <div className="hero__actions">
-          <a className="btn btn--pink" href="/#/">
+          <a className="btn btn--pink" href="/app#/">
             Try the Survey Guard <span className="arrow" aria-hidden="true">→</span>
           </a>
-          <a className="btn btn--ghost" href="/#/drills?to=check">Check Your Own Table</a>
+          <a className="btn btn--ghost" href="/app#/drills?to=check">Check Your Own Table</a>
         </div>
       </div>
 
