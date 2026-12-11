@@ -15,10 +15,10 @@ interface PrBench {
 }
 
 const SCENES = [
-  { k: "1", title: "Two official totals", text: "Infer Puerto Rico from two published totals, then compare with its own row, which the solver is not given." },
-  { k: "2", title: "Two reviewers", text: "A preview that was correct goes stale when another reviewer records a release.", template: "pacific", guide: "2" },
-  { k: "3", title: "Same printed answer, different information", text: "With reviewer 2's release B recorded, nearest 5 and nearest 10 print the same figure for C but leave 5 versus 10 possibilities.", template: "pacific", guide: "3", tab: "compare" },
-  { k: "4", title: "Another domain", text: "The same solver on five centuries of NASA eclipse counts, with a second protected target.", template: "nasa", guide: "4" },
+  { k: "1", title: "Two official totals", text: "Two published totals are enough to work out the hidden third row. Tallytale finds it, then compares with the official value." },
+  { k: "2", title: "Two reviewers", text: "Reviewer 2 records a release while reviewer 1 is still drafting. Reviewer 1's preview goes stale on the spot.", template: "pacific", guide: "2" },
+  { k: "3", title: "Rounding hides information", text: "Nearest 5 and nearest 10 can print the same figure. One leaves 5 possible values, the other 10. The check tells them apart.", template: "pacific", guide: "3", tab: "compare" },
+  { k: "4", title: "Another domain", text: "The same solver on NASA eclipse counts, with a second protected target.", template: "nasa", guide: "4" },
 ];
 
 export function Challenge({ route }: { route: Route }) {
@@ -138,7 +138,7 @@ export function Challenge({ route }: { route: Route }) {
       <section className="check-own" id="check" aria-labelledby="check-h">
         <div>
           <h2 id="check-h">Check your own table</h2>
-          <p className="small">Type the counts you plan to publish and tick the ones you would hide (for example, anything under 10). Tallytale checks every hidden count against everything that stays visible, tells you which ones a reader could still work out, and suggests what else to hide. Works for one row of groups or a two-way table (for example area × age). Only counts, never individual records. Nothing leaves this computer.</p>
+          <p className="small">Type the counts you plan to publish and tick the ones you would hide. Tallytale tells you which hidden counts a reader could still work out, and suggests what else to hide. Counts only, never individual records, and nothing leaves this computer.</p>
         </div>
         <OwnTable />
       </section>
@@ -155,13 +155,13 @@ export function Challenge({ route }: { route: Route }) {
         </section>
         <section aria-labelledby="k2">
           <h2 id="k2">What the solver is not given</h2>
-          <p>Puerto Rico's own row (cell B57). It sits in the same public spreadsheet, so this is a drill with a known answer, not a discovery. The solver gets only B56 and B58; a separate checker opens B57 after solving.</p>
-          <p className="muted small">Not a privacy incident: the Census Bureau publishes this value and does not endorse this app. To test numbers nobody prepared, use "Check your own table" above.</p>
+          <p>Puerto Rico's own row (cell B57). It is public, so this is a drill with a known answer, not a discovery. The solver gets only the two totals; a separate checker opens B57 afterwards.</p>
+          <p className="muted small">The Census Bureau publishes this value and does not endorse this app. To test numbers nobody prepared, use "Check your own table" above.</p>
           <TruthLabel text="Simulated review" />
         </section>
         <section aria-labelledby="k3">
           <h2 id="k3">How to test it</h2>
-          <p>Run the proof. The answer comes from rows stored in a Relate graph file and a signed shortest-path calculation. Then reveal the official row and compare.</p>
+          <p>Run the proof, then reveal the official row and compare. The answer comes from rows stored in a Relate graph file and a signed shortest-path calculation.</p>
           <div className="row gap wrap">
             <button className="btn primary" onClick={runProof} disabled={!cs || !!busy}>{busy === "proof" ? "Querying the graph…" : "Run the proof"}</button>
             <button className="btn ghost" onClick={() => go("/import")}>Advanced import</button>

@@ -5,28 +5,9 @@ const STATS = [
   { value: '0', unit: 'uploads', tone: 'blue', title: 'Runs on your machine', text: 'counts only, never individual records' },
 ]
 
-function Cloud() {
-  return (
-    <svg viewBox="0 0 240 110" aria-hidden="true">
-      <circle cx="78" cy="72" r="40" />
-      <circle cx="120" cy="52" r="50" />
-      <circle cx="162" cy="72" r="40" />
-      <path d="M0 110c30 0 38-38 78-38h84c40 0 48 38 78 38z" />
-    </svg>
-  )
-}
-
 export default function About() {
   return (
     <section className="about" id="about" aria-labelledby="about-title">
-      <div className="cloud">
-        <Cloud />
-        <a href="#about-title">
-          See more
-          <span className="cloud__dot" aria-hidden="true">↓</span>
-        </a>
-      </div>
-
       <div className="about__grid">
         <p className="label" id="about-title">About Tallytale</p>
         <div data-reveal>

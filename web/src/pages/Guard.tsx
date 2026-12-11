@@ -56,9 +56,16 @@ export function Guard() {
   const k = info?.min_group ?? 5;
   return (
     <div className="page guard">
-      <p className="eyebrow">For anyone who builds dashboards, survey tools or analytics APIs</p>
-      <h1>"At least {k} people" is not anonymity.</h1>
-      <p className="lede">Survey tools show a team's results only if at least {k} people are in the group. Each view passes that check. But a manager can look at <em>Paris</em>, then <em>Paris, 1 year or more</em>, and subtract: the difference is the one person who joined this year. Tallytale remembers every group already shown, in a Relate graph, and blocks the view that would complete the subtraction.</p>
+      <header className="page-head">
+        <p className="eyebrow">Survey guard</p>
+        <h1>Stop your dashboard from giving one person away.</h1>
+        <p className="lede">The usual rule, "only show a group of at least {k} people", stops a single view from being too small. It does not stop a reader from subtracting two allowed views to recover the one person left over. This guard keeps a ledger of every group already shown and blocks the next view when it would complete that subtraction.</p>
+      </header>
+      <ol className="how-strip">
+        <li><strong>The problem</strong>Paris has 12 people, so "Paris" may be shown. "Paris, joined this year" has 1, so it is hidden. But "Paris, 1 year or more" has 11 and passes the rule, and 12 − 11 is that one person's answer.</li>
+        <li><strong>What the guard does</strong>It remembers every group already shown, stored as who-was-in-what in a Relate graph, and checks each new view against the whole history, not just the {k}-person rule.</li>
+        <li><strong>Try it in 10 seconds</strong>Press "Try the Marie attack" below. Both views look harmless; the second is blocked, with the subtraction spelled out.</li>
+      </ol>
 
       <div className="guard-grid">
         <section className="card guard-dash" aria-label="Survey dashboard">
@@ -109,7 +116,7 @@ export function Guard() {
             <div><span className="gs-num hold-text">{leakedByPlainRule.size}</span><span className="small">{leakedByPlainRule.size === 1 ? "person" : "people"} a plain "at least {k}" rule would have exposed this session</span></div>
             <div><span className="gs-num ok-text">0</span><span className="small">exposed with the guard</span></div>
           </div>
-          <p className="small"><strong>Try to break it:</strong> pick any filters you like. Every view that would let you add and subtract your way down to fewer than {k} people is blocked, including chains of three or more views.</p>
+          <p className="small"><strong>Try to break it:</strong> pick any filters you like. Views that would let you subtract your way down to fewer than {k} people are blocked, including chains of three or more.</p>
           <h2>Ledger: what has already been shown</h2>
           {log.length === 0 ? <p className="small muted">Nothing shown yet. Press "Try the Marie attack" or pick filters.</p> : (
             <ol className="guard-log" reversed>
@@ -124,8 +131,8 @@ export function Guard() {
         </section>
       </div>
 
-      <section className="card guard-dev">
-        <h2>Put it in front of your own endpoint</h2>
+      <details className="card guard-dev">
+        <summary><h2>Put it in front of your own endpoint</h2></summary>
         <p className="small">Before returning any aggregate, send the member IDs of the group (not the values). Serve the number only if <code>allowed</code> is true.</p>
         <pre className="code">{`curl -s -X POST http://127.0.0.1:8765/v1/guard/ledgers -H "Content-Type: application/json" \\
   -d '{"id": "hr-survey", "min_group": 5}'
@@ -133,7 +140,7 @@ curl -s -X POST http://127.0.0.1:8765/v1/guard/ledgers/hr-survey/check -H "Conte
   -d '{"members": ["e01","e02","e03","e04","e05","e06"], "label": "Paris"}'
 # -> {"allowed": true, "recorded_as": 1, ...}   later: {"allowed": false, "reason": "DIFFERENCING", "exposed": [...]}`}</pre>
         <p className="small muted">What this checks: whether adding and subtracting totals already shown pins down the total of any group under the minimum. It does not cover free-text comments, timing, outside knowledge, or values pinned by their limits (an average of exactly 5.0 on a 1–5 scale means everyone answered 5).</p>
-      </section>
+      </details>
     </div>
   );
 }

@@ -608,3 +608,49 @@ input[type="number"], input[type="text"], input:not([type]), select, textarea { 
 .hero-actions { justify-content: flex-start; }
 .hero-band .kicker, .kicker { letter-spacing: 0; text-transform: none; font-size: .85rem; }
 .decision-kicker, .chips dt { letter-spacing: .04em; }
+
+/* ==========================================================================
+   UX pass: shared page head, explainer strip, nav tiers, sources, details
+   ========================================================================== */
+
+/* shared page header: one pattern for every page */
+.page-head { max-width: 72ch; margin-bottom: var(--space-5); }
+.page-head h1 { max-width: 30ch; }
+.page-head .lede { margin-top: var(--space-3); }
+
+/* the guard page "problem / what it does / try it" strip */
+.how-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); list-style: none; margin: 0 0 var(--space-5); padding: 0; counter-reset: step; }
+.how-strip li { counter-increment: step; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--space-4); font-size: .9rem; color: var(--ink-2); line-height: 1.55; }
+.how-strip li strong { display: block; color: var(--ink); font-size: .95rem; margin-bottom: var(--space-2); }
+.how-strip li::before { content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 50%; background: var(--pink-tint); color: var(--pink-text); font-size: .78rem; font-weight: 700; }
+.how-strip li strong { display: flex; align-items: center; }
+@media (max-width: 860px) { .how-strip { grid-template-columns: 1fr; } }
+
+/* nav: primary items full strength, secondary items quiet, one divider */
+.topbar nav li.nav-more { margin-left: 2px; padding-left: 10px; border-left: 1px solid var(--line); }
+.topbar nav li.nav-more:first-child { border-left: 0; }
+.topbar nav li.nav-more a { color: var(--ink-3); font-weight: 500; }
+.topbar nav li.nav-more a:hover { color: var(--ink); }
+.topbar nav li.nav-more a.on { background: var(--ink); color: #fff; }
+@media (max-width: 720px) { .topbar nav li.nav-more { border-left: 0; padding-left: 0; margin-left: 0; } }
+
+/* sources page: same left-aligned column as the rest of the app */
+.sources { max-width: 920px; }
+.sources section { margin-top: var(--space-5); }
+.sources h2 { margin-bottom: var(--space-2); }
+.manifest.srcdata { margin-top: var(--space-3); }
+.manifest.srcdata > summary { font-weight: 600; }
+.sources .table-scroll.tall { max-height: 480px; margin-top: var(--space-3); }
+
+/* collapsed developer/advanced blocks */
+details.card.guard-dev, details.srcdata { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+details.card.guard-dev { padding: 0; }
+details.card.guard-dev > summary { list-style: none; cursor: pointer; padding: var(--space-4) clamp(16px, 2vw, 22px); font-size: 1.05rem; }
+details.card.guard-dev > summary::-webkit-details-marker { display: none; }
+details.card.guard-dev > summary::after { content: "Show"; float: right; font-size: .8rem; font-weight: 600; color: var(--ink-3); }
+details.card.guard-dev[open] > summary::after { content: "Hide"; }
+details.card.guard-dev > summary h2 { display: inline; margin: 0; }
+details.card.guard-dev > *:not(summary) { padding: 0 clamp(16px, 2vw, 22px); }
+details.card.guard-dev > pre.code { margin-bottom: var(--space-3); }
+details.srcdata > summary { cursor: pointer; padding: 10px 14px; }
+details.srcdata[open] > summary { border-bottom: 1px solid var(--line); }

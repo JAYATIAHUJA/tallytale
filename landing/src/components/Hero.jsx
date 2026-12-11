@@ -8,16 +8,15 @@ export default function Hero() {
       </div>
 
       <div className="hero__content">
-        <p className="hero__eyebrow">"At least 5 people" is not anonymity</p>
         <h1 className="hero__title" id="hero-title">
           Every Total
           <br />
           Tells a Tale
         </h1>
         <p className="hero__lede">
-          A survey dashboard shows “Paris” (12 people) and “Paris, 1 year or more” (11 people). Each view passes the
-          5-person rule. Subtract them and you have Marie’s answer. Tallytale remembers every group already shown, in a
-          Relate graph, and blocks the view that completes the subtraction. It also checks published tables.
+          Hiding small groups is not enough: published totals add up, and a reader can subtract one from another to
+          recover a number you meant to hide. Tallytale checks a table or dashboard before it goes out, shows exactly
+          what a reader could work out, and proves it step by step.
         </p>
         <div className="hero__actions">
           <a className="btn btn--pink" href="/app#/">

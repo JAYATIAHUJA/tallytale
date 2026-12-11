@@ -10,12 +10,12 @@ import { Sources } from "./pages/Sources";
 import { Workspace } from "./pages/Workspace";
 
 const NAV = [
-  { to: "/", label: "Survey guard", match: "" },
-  { to: "/drills", label: "Table checks", match: "drills" },
-  { to: "/cases", label: "Cases", match: "cases" },
-  { to: "/import", label: "Import", match: "import" },
-  { to: "/benchmarks", label: "Benchmarks", match: "benchmarks" },
-  { to: "/sources", label: "Sources", match: "sources" },
+  { to: "/", label: "Survey guard", match: "", primary: true },
+  { to: "/drills", label: "Table checks", match: "drills", primary: true },
+  { to: "/cases", label: "Cases", match: "cases", primary: true },
+  { to: "/import", label: "Import", match: "import", primary: false },
+  { to: "/benchmarks", label: "Benchmarks", match: "benchmarks", primary: false },
+  { to: "/sources", label: "Sources", match: "sources", primary: false },
 ];
 
 export function App() {
@@ -51,9 +51,9 @@ export function App() {
           <ul>
             {NAV.map((n) => {
               const on = head === n.match || (n.match === "cases" && head === "case");
-              return <li key={n.to}><a href={`#${n.to}`} aria-current={on ? "page" : undefined} className={on ? "on" : ""}>{n.label}</a></li>;
+              return <li key={n.to} className={n.primary ? "nav-main" : "nav-more"}><a href={`#${n.to}`} aria-current={on ? "page" : undefined} className={on ? "on" : ""}>{n.label}</a></li>;
             })}
-            <li><a href="/landing/" className="nav-out">About Tallytale</a></li>
+            <li className="nav-more"><a href="/landing/" className="nav-out">About Tallytale</a></li>
           </ul>
         </nav>
         <span className="topbar-note">{hosted ? "Hosted demo · Relate embedded" : "Local only · Relate embedded"}</span>

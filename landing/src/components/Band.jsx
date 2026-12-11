@@ -1,5 +1,4 @@
 import rider from '../assets/rider.webp'
-import walker from '../assets/walker.webp'
 
 export default function Band() {
   return (
@@ -32,17 +31,11 @@ export default function Band() {
       </div>
 
       <div className="band__right" data-reveal style={{ '--d': '.15s' }}>
-        <div className="avatars" aria-hidden="true">
-          <span className="avatar avatar--rider" style={{ backgroundImage: `url(${rider})` }} />
-          <span className="avatar avatar--walker" style={{ backgroundImage: `url(${walker})` }} />
-        </div>
-        <strong className="band__stat">3</strong>
+        <strong className="band__stat">Who it is for</strong>
         <span className="band__stat-label">
-          Hidden students
-          <br />
-          found by one subtraction
+          Health departments, school districts and anyone who hides small counts but still publishes totals.
         </span>
-        <p>Who it is for: health departments, school districts and anyone who hides small counts but still publishes totals.</p>
+        <p>Turn off guesswork. Turn on proof. Every verdict comes with the arithmetic behind it.</p>
       </div>
     </section>
   )
